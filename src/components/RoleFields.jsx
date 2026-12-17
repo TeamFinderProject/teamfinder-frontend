@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { SKILL_LEVELS } from '../labels.js';
+import { RequirementType } from '../enums.js';
+import { formatSkillLevelLower, SKILL_LEVEL_OPTIONS } from '../labels.js';
 import { FieldError } from './ui.jsx';
 
 export const emptyRole = () => ({ roleTypeId: '', title: '', description: '', capacity: 1, requirements: [] });
@@ -121,7 +122,7 @@ export default function RoleFields({ role, onChange, skills, roleTypes, locked =
 
       <RequirementsEditor
         title="Обязательные навыки"
-        type="REQUIRED"
+        type={RequirementType.REQUIRED}
         role={role}
         skills={skills}
         locked={locked}
@@ -129,7 +130,7 @@ export default function RoleFields({ role, onChange, skills, roleTypes, locked =
       />
       <RequirementsEditor
         title="Желательные навыки"
-        type="NICE_TO_HAVE"
+        type={RequirementType.NICE_TO_HAVE}
         role={role}
         skills={skills}
         locked={locked}
@@ -149,7 +150,10 @@ function RequirementsEditor({ title, type, role, skills, locked, onChange }) {
 
   const add = () => {
     if (!skillId) return;
-    onChange([...role.requirements, { skillId, type, minimumLevel: type === 'REQUIRED' ? level : '' }]);
+    onChange([
+      ...role.requirements,
+      { skillId, type, minimumLevel: type === RequirementType.REQUIRED ? level : '' },
+    ]);
     setSkillId('');
     setLevel('');
   };
@@ -164,7 +168,7 @@ function RequirementsEditor({ title, type, role, skills, locked, onChange }) {
         {items.map((r) => (
           <span key={r.skillId} className="chip">
             {skillName(r.skillId)}
-            {r.minimumLevel && <span className="muted"> · от «{SKILL_LEVELS[r.minimumLevel].toLowerCase()}»</span>}
+            {r.minimumLevel && <span className="muted"> · от «{formatSkillLevelLower(r.minimumLevel)}»</span>}
             {!locked && (
               <button
                 type="button"
@@ -190,10 +194,10 @@ function RequirementsEditor({ title, type, role, skills, locked, onChange }) {
                 </option>
               ))}
           </select>
-          {type === 'REQUIRED' && (
+          {type === RequirementType.REQUIRED && (
             <select className="input" value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Минимальный уровень">
               <option value="">Мин. уровень — любой</option>
-              {Object.entries(SKILL_LEVELS).map(([value, label]) => (
+              {SKILL_LEVEL_OPTIONS.map(({ value, label }) => (
                 <option key={value} value={value}>
                   {label}
                 </option>

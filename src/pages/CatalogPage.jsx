@@ -4,7 +4,7 @@ import { getCatalog, getRoleTypes, getSkills } from '../api/endpoints.js';
 import RequestState from '../components/RequestState.jsx';
 import { ProjectStateBadge, ProjectTypeBadge, Seats } from '../components/ui.jsx';
 import { useApi } from '../hooks/useApi.js';
-import { PROJECT_TYPES } from '../labels.js';
+import { PROJECT_TYPE_OPTIONS } from '../labels.js';
 
 const EMPTY_FILTERS = { q: '', type: '', roleTypeId: '', skillId: '', openOnly: true };
 const PAGE_SIZE = 10;
@@ -75,7 +75,7 @@ export default function CatalogPage() {
         </select>
         <select className="input" value={filters.type} onChange={set('type')} aria-label="Тип проекта">
           <option value="">Тип проекта</option>
-          {Object.entries(PROJECT_TYPES).map(([value, label]) => (
+          {PROJECT_TYPE_OPTIONS.map(({ value, label }) => (
             <option key={value} value={value}>
               {label}
             </option>

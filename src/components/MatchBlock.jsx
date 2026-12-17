@@ -1,17 +1,12 @@
 import { Link } from 'react-router-dom';
-import { SKILL_LEVELS } from '../labels.js';
+import { MatchStatus } from '../enums.js';
+import { formatMatchItemDetail, formatMatchSummary } from '../labels.js';
 
-export const matchSummaryText = (s) =>
-  `${s.requiredMatched} из ${s.requiredTotal} обязательных · ${s.niceToHaveMatched} из ${s.niceToHaveTotal} желательных`;
-
-const level = (value) => (value ? SKILL_LEVELS[value].toLowerCase() : '');
+export const matchSummaryText = formatMatchSummary;
 
 function Item({ item }) {
-  const ok = item.status === 'MATCHED';
-  let detail = '';
-  if (item.status === 'MISSING') detail = '— нет в профиле';
-  else if (item.minimumLevel) detail = `— уровень ${level(item.userLevel)}, требуется ${level(item.minimumLevel)}`;
-  else if (item.userLevel) detail = `— уровень ${level(item.userLevel)}`;
+  const ok = item.status === MatchStatus.MATCHED;
+  const detail = formatMatchItemDetail(item);
 
   return (
     <li className={ok ? 'match__item match__item--ok' : 'match__item match__item--fail'}>

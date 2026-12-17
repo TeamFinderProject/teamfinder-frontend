@@ -13,8 +13,15 @@ import { useConfirm } from '../components/ConfirmProvider.jsx';
 import RequestState from '../components/RequestState.jsx';
 import RoleFields, { emptyRole, toRoleInput } from '../components/RoleFields.jsx';
 import { ErrorNote, FieldError, ProjectStateBadge, Seats } from '../components/ui.jsx';
+import {
+  DEFAULT_PROJECT_TYPE,
+  EDITABLE_ROLES_STATES,
+  isProjectFinished,
+  ProjectRelation,
+  ProjectState,
+} from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
-import { PROJECT_TYPES, STATE_ACTIONS } from '../labels.js';
+import { PROJECT_TYPE_OPTIONS, STATE_ACTIONS } from '../labels.js';
 
 function useDictionaries() {
   const [skills, setSkills] = useState([]);
@@ -45,7 +52,7 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
           Тип проекта {typeLocked && <span className="lock">меняется только в черновике</span>}
         </span>
         <div className="radio-group">
-          {Object.entries(PROJECT_TYPES).map(([value, label]) => (
+          {PROJECT_TYPE_OPTIONS.map(({ value, label }) => (
             <label key={value} className={form.type === value ? 'radio radio--active' : 'radio'}>
               <input
                 type="radio"
@@ -79,7 +86,7 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
 export function ProjectCreatePage() {
   const navigate = useNavigate();
   const { skills, roleTypes } = useDictionaries();
-  const [form, setForm] = useState({ title: '', description: '', type: 'PET_PROJECT', externalContactUrl: '' });
+  const [form, setForm] = useState({ title: '', description: '', type: DEFAULT_PROJECT_TYPE, externalContactUrl: '' });
   const [roles, setRoles] = useState([emptyRole()]);
   const [publish, setPublish] = useState(false);
   const [error, setError] = useState(null);
@@ -190,9 +197,11 @@ export function ProjectEditPage() {
   }, [project]);
 
   if (status !== 'ready' || !form) return <RequestState status={status} error={loadError} onRetry={reload} />;
-  if (project.myRelation !== 'OWNER') return <div className="state state--error">Управлять проектом может только владелец</div>;
+  if (project.myRelation !== ProjectRelation.OWNER) {
+    return <div className="state state--error">Управлять проектом может только владелец</div>;
+  }
 
-  const finished = project.state === 'COMPLETED' || project.state === 'CANCELLED';
+  const finished = isProjectFinished(project.state);
 
   const save = async (event) => {
     event.preventDefault();
@@ -202,7 +211,7 @@ export function ProjectEditPage() {
       await updateProject(project.id, {
         title: form.title.trim(),
         description: form.description.trim(),
-        type: project.state === 'DRAFT' ? form.type : undefined,
+        type: project.state === ProjectState.DRAFT ? form.type : undefined,
         externalContactUrl: form.externalContactUrl.trim(), // "" — очистить контакт
       });
       setSaved(true);
@@ -242,7 +251,7 @@ export function ProjectEditPage() {
       </div>
 
       <form className="card" onSubmit={save} noValidate>
-        <ProjectFields form={form} setForm={setForm} error={error} typeLocked={project.state !== 'DRAFT'} />
+        <ProjectFields form={form} setForm={setForm} error={error} typeLocked={project.state !== ProjectState.DRAFT} />
         <div className="actions">
           <button type="submit" className="btn btn--primary" disabled={finished}>
             Сохранить
@@ -283,7 +292,7 @@ export function ProjectEditPage() {
       <div className="card">
         <div className="card__row">
           <h2 className="card__title">Роли проекта</h2>
-          {!newRole && ['DRAFT', 'RECRUITING'].includes(project.state) && (
+          {!newRole && EDITABLE_ROLES_STATES.includes(project.state) && (
             <button type="button" className="btn btn--primary card__aside" onClick={() => setNewRole(emptyRole())}>
               + Добавить роль
             </button>

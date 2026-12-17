@@ -3,8 +3,9 @@ import { getProfile, getRoleTypes, getSkills, saveProfile } from '../api/endpoin
 import RequestState from '../components/RequestState.jsx';
 import TelegramBlock from '../components/TelegramBlock.jsx';
 import { ErrorNote, FieldError } from '../components/ui.jsx';
+import { DEFAULT_SKILL_LEVEL } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
-import { SKILL_LEVELS } from '../labels.js';
+import { SKILL_LEVEL_OPTIONS } from '../labels.js';
 
 /** S-02. Профиль: о себе, интересующие роли, навыки с уровнями (UC-03). Сохраняется целиком PUT /api/profile. */
 export default function ProfilePage() {
@@ -12,7 +13,7 @@ export default function ProfilePage() {
   const [skills, setSkills] = useState([]);
   const [roleTypes, setRoleTypes] = useState([]);
   const [form, setForm] = useState(null);
-  const [newSkill, setNewSkill] = useState({ skillId: '', level: 'BEGINNER' });
+  const [newSkill, setNewSkill] = useState({ skillId: '', level: DEFAULT_SKILL_LEVEL });
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -56,7 +57,7 @@ export default function ProfilePage() {
     if (!newSkill.skillId) return;
     // RULE-PROF-02: уже добавленный навык не предлагается повторно.
     setForm((f) => ({ ...f, skills: [...f.skills, { skillId: Number(newSkill.skillId), level: newSkill.level }] }));
-    setNewSkill({ skillId: '', level: 'BEGINNER' });
+    setNewSkill({ skillId: '', level: DEFAULT_SKILL_LEVEL });
   };
 
   const submit = async (event) => {
@@ -149,7 +150,7 @@ export default function ProfilePage() {
                   }))
                 }
               >
-                {Object.entries(SKILL_LEVELS).map(([value, label]) => (
+                {SKILL_LEVEL_OPTIONS.map(({ value, label }) => (
                   <option key={value} value={value}>
                     {label}
                   </option>

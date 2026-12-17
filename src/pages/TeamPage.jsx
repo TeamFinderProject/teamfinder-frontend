@@ -5,6 +5,7 @@ import { getTeam, leaveTeam, removeMember } from '../api/endpoints.js';
 import { useConfirm } from '../components/ConfirmProvider.jsx';
 import RequestState from '../components/RequestState.jsx';
 import { ErrorNote, ProjectStateBadge, ProjectTypeBadge } from '../components/ui.jsx';
+import { isProjectFinished } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
 
 /** S-08. Команда проекта (UC-13, UC-14). Контакт видят только владелец и участники (RULE-TEAM-07). */
@@ -20,7 +21,7 @@ export default function TeamPage() {
   if (status !== 'ready') return <RequestState status={status} error={error} onRetry={reload} />;
 
   const isOwner = team.owner.id === user.id;
-  const finished = team.project.state === 'COMPLETED' || team.project.state === 'CANCELLED';
+  const finished = isProjectFinished(team.project.state);
 
   const remove = async (member) => {
     if (!(await ask(`Исключить ${member.displayName} из команды? Место в роли освободится.`, { confirmLabel: 'Исключить', danger: true }))) return;

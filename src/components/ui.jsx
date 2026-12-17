@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { APPLICATION_STATUSES, CLOSE_REASONS, PROJECT_STATES, PROJECT_TYPES } from '../labels.js';
+import { ApplicationStatus, ProjectState } from '../enums.js';
+import { formatApplicationStatus, PROJECT_STATES, PROJECT_TYPES } from '../labels.js';
 
 export function Badge({ tone = 'neutral', children }) {
   return <span className={`badge badge--${tone}`}>{children}</span>;
@@ -10,17 +11,24 @@ export function ProjectTypeBadge({ type }) {
 }
 
 export function ProjectStateBadge({ state }) {
-  const tone = { RECRUITING: 'ok', IN_PROGRESS: 'ok', DRAFT: 'neutral', COMPLETED: 'neutral', CANCELLED: 'fail' }[state];
+  const tone = {
+    [ProjectState.RECRUITING]: 'ok',
+    [ProjectState.IN_PROGRESS]: 'ok',
+    [ProjectState.DRAFT]: 'neutral',
+    [ProjectState.COMPLETED]: 'neutral',
+    [ProjectState.CANCELLED]: 'fail',
+  }[state];
   return <Badge tone={tone}>{PROJECT_STATES[state] ?? state}</Badge>;
 }
 
 export function ApplicationStatusBadge({ status, closeReason }) {
-  const tone = { PENDING: 'accent', ACCEPTED: 'ok', REJECTED: 'fail' }[status] ?? 'neutral';
-  const text =
-    status === 'CLOSED' && closeReason
-      ? `Закрыта: ${CLOSE_REASONS[closeReason] ?? closeReason}`
-      : APPLICATION_STATUSES[status] ?? status;
-  return <Badge tone={tone}>{text}</Badge>;
+  const tone =
+    {
+      [ApplicationStatus.PENDING]: 'accent',
+      [ApplicationStatus.ACCEPTED]: 'ok',
+      [ApplicationStatus.REJECTED]: 'fail',
+    }[status] ?? 'neutral';
+  return <Badge tone={tone}>{formatApplicationStatus(status, closeReason)}</Badge>;
 }
 
 /** Заполненность роли везде в одном формате «занято / всего» (FR-ROLE-07). */
