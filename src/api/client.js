@@ -1,8 +1,9 @@
 // Единая точка обращения к backend по контракту api-contracts-v1.md (teamfinder-docs).
 //
 // Аутентификация (docs/adr-001-authentication.md):
-// - access token (JWT, 15 минут) хранится только в памяти — в переменной ниже, не в localStorage;
-// - refresh token лежит в HttpOnly-cookie tf_refresh, JS его не видит, браузер отправляет его сам;
+// - access token (JWT, 15 минут) хранится только в памяти модуля — это исключает сохранение токена
+//   в localStorage между перезагрузками, но само по себе не защищает приложение от XSS;
+// - refresh token лежит в HttpOnly-cookie tf_refresh (недоступна JS напрямую), браузер отправляет её сам;
 // - на ответ 401 клиент один раз обновляет access token через POST /api/auth/refresh и повторяет запрос;
 // - одновременные запросы ждут одно общее обновление (refreshPromise), а не запускают несколько.
 

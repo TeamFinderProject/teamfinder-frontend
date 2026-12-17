@@ -196,7 +196,7 @@ export default function ProfilePage() {
             onChange={(e) => setNewSkill((n) => ({ ...n, level: e.target.value }))}
             aria-label="Уровень"
           >
-            {Object.entries(SKILL_LEVELS).map(([value, label]) => (
+            {SKILL_LEVEL_OPTIONS.map(({ value, label }) => (
               <option key={value} value={value}>
                 {label}
               </option>

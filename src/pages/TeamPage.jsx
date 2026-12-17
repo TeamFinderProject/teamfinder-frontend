@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { getTeam, leaveTeam, removeMember } from '../api/endpoints.js';
@@ -16,7 +16,10 @@ export default function TeamPage() {
   const { status, data: team, error, reload } = useApi(() => getTeam(id), [id]);
   const [actionError, setActionError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
   const ask = useConfirm();
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
 
   if (status !== 'ready') return <RequestState status={status} error={error} onRetry={reload} />;
 
@@ -44,8 +47,15 @@ export default function TeamPage() {
   };
 
   const copy = async () => {
-    await navigator.clipboard?.writeText(team.externalContactUrl);
-    setCopied(true);
+    if (!team.externalContactUrl || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(team.externalContactUrl);
+      setCopied(true);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (

@@ -164,6 +164,16 @@ h3 {
   text-decoration: none;
 }
 
+.bell__item-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
 .bell__item--new {
   background: var(--accent-soft);
 }
@@ -386,6 +396,8 @@ h3 {
 
 .chip--toggle {
   border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
   background: var(--surface);
   font: inherit;
   font-size: 14px;
@@ -469,6 +481,11 @@ h3 {
   gap: 12px;
 }
 
+.row .input {
+  width: auto;
+  padding: 7px 12px;
+}
+
 .inline-form {
   display: flex;
   gap: 10px;
@@ -478,6 +495,10 @@ h3 {
 .inline-form .input {
   width: auto;
   flex: 1 1 200px;
+}
+
+.inline-form select.input:nth-child(2) {
+  flex: 0 1 auto;
 }
 
 .radio-group {
@@ -546,6 +567,14 @@ h3 {
 
 .filters .input {
   width: auto;
+}
+
+.filters .check {
+  padding: 9px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
 }
 
 .filters__search {
