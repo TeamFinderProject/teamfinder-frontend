@@ -33,11 +33,12 @@ export default function CatalogPage() {
     setApplied(next);
     setPage(1);
   };
-  const set = (field) => (event) => {
-    const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
-    const next = { ...filters, [field]: value };
+  const handleFilterChange = (event) => {
+    const { name, type, value, checked } = event.target;
+    const nextValue = type === 'checkbox' ? checked : value;
+    const next = { ...filters, [name]: nextValue };
     setFilters(next);
-    if (field !== 'q') apply(next);
+    if (name !== 'q') apply(next);
   };
 
   return (
@@ -56,8 +57,14 @@ export default function CatalogPage() {
           apply(filters);
         }}
       >
-        <input className="input filters__search" placeholder="Поиск по названию и описанию" value={filters.q} onChange={set('q')} />
-        <select className="input" value={filters.roleTypeId} onChange={set('roleTypeId')} aria-label="Роль">
+        <input
+          className="input filters__search"
+          name="q"
+          placeholder="Поиск по названию и описанию"
+          value={filters.q}
+          onChange={handleFilterChange}
+        />
+        <select className="input" name="roleTypeId" value={filters.roleTypeId} onChange={handleFilterChange} aria-label="Роль">
           <option value="">Роль</option>
           {roleTypes.map((r) => (
             <option key={r.id} value={r.id}>
@@ -65,7 +72,7 @@ export default function CatalogPage() {
             </option>
           ))}
         </select>
-        <select className="input" value={filters.skillId} onChange={set('skillId')} aria-label="Навык">
+        <select className="input" name="skillId" value={filters.skillId} onChange={handleFilterChange} aria-label="Навык">
           <option value="">Навык</option>
           {skills.map((s) => (
             <option key={s.id} value={s.id}>
@@ -73,7 +80,7 @@ export default function CatalogPage() {
             </option>
           ))}
         </select>
-        <select className="input" value={filters.type} onChange={set('type')} aria-label="Тип проекта">
+        <select className="input" name="type" value={filters.type} onChange={handleFilterChange} aria-label="Тип проекта">
           <option value="">Тип проекта</option>
           {PROJECT_TYPE_OPTIONS.map(({ value, label }) => (
             <option key={value} value={value}>
@@ -82,7 +89,7 @@ export default function CatalogPage() {
           ))}
         </select>
         <label className="check">
-          <input type="checkbox" checked={filters.openOnly} onChange={set('openOnly')} />
+          <input type="checkbox" name="openOnly" checked={filters.openOnly} onChange={handleFilterChange} />
           Только открытый набор
         </label>
         <button

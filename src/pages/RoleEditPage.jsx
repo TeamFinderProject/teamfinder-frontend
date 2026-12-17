@@ -97,7 +97,7 @@ export default function RoleEditPage() {
           locked={locked}
           error={error}
           minCapacity={role.occupied}
-          onChange={setForm}
+          onRoleChange={setForm}
         />
       </div>
 

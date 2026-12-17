@@ -21,6 +21,7 @@ import {
   ProjectState,
 } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
+import { useForm } from '../hooks/useForm.js';
 import { PROJECT_TYPE_OPTIONS, STATE_ACTIONS } from '../labels.js';
 
 function useDictionaries() {
@@ -33,18 +34,24 @@ function useDictionaries() {
   return { skills, roleTypes };
 }
 
-function ProjectFields({ form, setForm, error, typeLocked }) {
-  const set = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
+function ProjectFields({ form, onFieldChange, error, typeLocked }) {
   return (
     <>
       <label className="field">
         <span className="field__label">Название</span>
-        <input className="input" value={form.title} maxLength={200} onChange={set('title')} />
+        <input className="input" name="title" value={form.title} maxLength={200} onChange={onFieldChange} />
         <FieldError error={error} field="title" />
       </label>
       <label className="field">
         <span className="field__label">Описание</span>
-        <textarea className="input textarea" rows={3} value={form.description} maxLength={5000} onChange={set('description')} />
+        <textarea
+          className="input textarea"
+          name="description"
+          rows={3}
+          value={form.description}
+          maxLength={5000}
+          onChange={onFieldChange}
+        />
         <FieldError error={error} field="description" />
       </label>
       <div className="field">
@@ -60,7 +67,7 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
                 value={value}
                 checked={form.type === value}
                 disabled={typeLocked}
-                onChange={set('type')}
+                onChange={onFieldChange}
               />
               {label}
             </label>
@@ -72,9 +79,10 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
         <span className="field__label">Внешний контакт команды (необязательно)</span>
         <input
           className="input"
+          name="externalContactUrl"
           value={form.externalContactUrl}
           placeholder="https://t.me/..."
-          onChange={set('externalContactUrl')}
+          onChange={onFieldChange}
         />
         <FieldError error={error} field="externalContactUrl" />
       </label>
@@ -86,7 +94,12 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
 export function ProjectCreatePage() {
   const navigate = useNavigate();
   const { skills, roleTypes } = useDictionaries();
-  const [form, setForm] = useState({ title: '', description: '', type: DEFAULT_PROJECT_TYPE, externalContactUrl: '' });
+  const { values: form, handleChange } = useForm({
+    title: '',
+    description: '',
+    type: DEFAULT_PROJECT_TYPE,
+    externalContactUrl: '',
+  });
   const [roles, setRoles] = useState([emptyRole()]);
   const [publish, setPublish] = useState(false);
   const [error, setError] = useState(null);
@@ -117,7 +130,7 @@ export function ProjectCreatePage() {
       <h1 className="page__title">Новый проект</h1>
 
       <div className="card">
-        <ProjectFields form={form} setForm={setForm} error={error} />
+        <ProjectFields form={form} onFieldChange={handleChange} error={error} />
       </div>
 
       <div className="card">
@@ -131,13 +144,13 @@ export function ProjectCreatePage() {
 
         {roles.length === 0 && <p className="muted">Роли можно добавить и позже, но открыть набор без ролей нельзя.</p>}
         {roles.map((role, index) => (
-          <div key={index} className="role-card">
+          <div key={role.draftId} className="role-card">
             <div className="card__row">
               <strong>Роль {index + 1}</strong>
               <button
                 type="button"
                 className="link-button link-button--danger card__aside"
-                onClick={() => setRoles((list) => list.filter((_, i) => i !== index))}
+                onClick={() => setRoles((list) => list.filter((item) => item.draftId !== role.draftId))}
               >
                 Удалить роль
               </button>
@@ -149,7 +162,9 @@ export function ProjectCreatePage() {
               error={error}
               prefix={`roles[${index}]`}
               minCapacity={0}
-              onChange={(next) => setRoles((list) => list.map((r, i) => (i === index ? next : r)))}
+              onRoleChange={(next) =>
+                setRoles((list) => list.map((item) => (item.draftId === role.draftId ? { ...next, draftId: role.draftId } : item)))
+              }
             />
           </div>
         ))}
@@ -179,7 +194,7 @@ export function ProjectEditPage() {
   const { id } = useParams();
   const { skills, roleTypes } = useDictionaries();
   const { status, data: project, error: loadError, reload } = useApi(() => getProject(id), [id]);
-  const [form, setForm] = useState(null);
+  const { values: form, setValues: setForm, handleChange } = useForm(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [newRole, setNewRole] = useState(null);
@@ -194,7 +209,7 @@ export function ProjectEditPage() {
         externalContactUrl: project.externalContactUrl ?? '',
       });
     }
-  }, [project]);
+  }, [project, setForm]);
 
   if (status !== 'ready' || !form) return <RequestState status={status} error={loadError} onRetry={reload} />;
   if (project.myRelation !== ProjectRelation.OWNER) {
@@ -251,7 +266,15 @@ export function ProjectEditPage() {
       </div>
 
       <form className="card" onSubmit={save} noValidate>
-        <ProjectFields form={form} setForm={setForm} error={error} typeLocked={project.state !== ProjectState.DRAFT} />
+        <ProjectFields
+          form={form}
+          onFieldChange={(event) => {
+            setSaved(false);
+            handleChange(event);
+          }}
+          error={error}
+          typeLocked={project.state !== ProjectState.DRAFT}
+        />
         <div className="actions">
           <button type="submit" className="btn btn--primary" disabled={finished}>
             Сохранить
@@ -320,7 +343,7 @@ export function ProjectEditPage() {
               roleTypes={roleTypes}
               error={error}
               minCapacity={0}
-              onChange={setNewRole}
+              onRoleChange={setNewRole}
             />
             <div className="actions">
               <button type="button" className="btn btn--primary" onClick={saveNewRole}>

@@ -5,6 +5,7 @@ import TelegramBlock from '../components/TelegramBlock.jsx';
 import { ErrorNote, FieldError } from '../components/ui.jsx';
 import { DEFAULT_SKILL_LEVEL } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
+import { useForm } from '../hooks/useForm.js';
 import { SKILL_LEVEL_OPTIONS } from '../labels.js';
 
 /** S-02. Профиль: о себе, интересующие роли, навыки с уровнями (UC-03). Сохраняется целиком PUT /api/profile. */
@@ -12,7 +13,7 @@ export default function ProfilePage() {
   const { status, data, error: loadError, reload } = useApi(getProfile, []);
   const [skills, setSkills] = useState([]);
   const [roleTypes, setRoleTypes] = useState([]);
-  const [form, setForm] = useState(null);
+  const { values: form, setValues: setForm, handleChange } = useForm(null);
   const [newSkill, setNewSkill] = useState({ skillId: '', level: DEFAULT_SKILL_LEVEL });
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -34,13 +35,13 @@ export default function ProfilePage() {
         skills: data.skills.map((s) => ({ skillId: s.skillId, level: s.level })),
       });
     }
-  }, [data]);
+  }, [data, setForm]);
 
   if (status !== 'ready' || !form) return <RequestState status={status} error={loadError} onRetry={reload} />;
 
-  const set = (field) => (event) => {
+  const handleFieldChange = (event) => {
     setSaved(false);
-    setForm((f) => ({ ...f, [field]: event.target.value }));
+    handleChange(event);
   };
   const skillName = (id) => skills.find((s) => s.id === id)?.name ?? `#${id}`;
   const used = new Set(form.skills.map((s) => s.skillId));
@@ -89,22 +90,34 @@ export default function ProfilePage() {
       <div className="card">
         <label className="field">
           <span className="field__label">Имя</span>
-          <input className="input" value={form.displayName} onChange={set('displayName')} />
+          <input className="input" name="displayName" value={form.displayName} onChange={handleFieldChange} />
           <FieldError error={error} field="displayName" />
         </label>
         <label className="field">
           <span className="field__label">О себе</span>
-          <textarea className="input textarea" rows={2} value={form.bio} onChange={set('bio')} />
+          <textarea className="input textarea" name="bio" rows={2} value={form.bio} onChange={handleFieldChange} />
         </label>
         <div className="grid-2">
           <label className="field">
             <span className="field__label">GitHub (необязательно)</span>
-            <input className="input" value={form.githubUrl} placeholder="https://github.com/username" onChange={set('githubUrl')} />
+            <input
+              className="input"
+              name="githubUrl"
+              value={form.githubUrl}
+              placeholder="https://github.com/username"
+              onChange={handleFieldChange}
+            />
             <FieldError error={error} field="githubUrl" />
           </label>
           <label className="field">
             <span className="field__label">Портфолио (необязательно)</span>
-            <input className="input" value={form.portfolioUrl} placeholder="https://..." onChange={set('portfolioUrl')} />
+            <input
+              className="input"
+              name="portfolioUrl"
+              value={form.portfolioUrl}
+              placeholder="https://..."
+              onChange={handleFieldChange}
+            />
             <FieldError error={error} field="portfolioUrl" />
           </label>
         </div>
