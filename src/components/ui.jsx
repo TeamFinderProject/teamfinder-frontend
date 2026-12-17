@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ApplicationStatus, ProjectState } from '../enums.js';
 import { formatApplicationStatus, PROJECT_STATES, PROJECT_TYPES } from '../labels.js';
 
@@ -55,11 +55,16 @@ export function FieldError({ error, field }) {
 }
 
 export function Modal({ title, onClose, children }) {
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    const onKey = (event) => event.key === 'Escape' && onClose();
+    const onKey = (event) => {
+      if (event.key === 'Escape') onCloseRef.current?.();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="modal" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

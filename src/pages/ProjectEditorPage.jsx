@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  addRole,
-  changeProjectState,
-  createProject,
-  getProject,
-  getRoleTypes,
-  getSkills,
-  updateProject,
-} from '../api/endpoints.js';
+import { addRole, changeProjectState, createProject, getProject, updateProject } from '../api/endpoints.js';
 import { useConfirm } from '../components/ConfirmProvider.jsx';
 import RequestState from '../components/RequestState.jsx';
 import RoleFields, { emptyRole, toRoleInput } from '../components/RoleFields.jsx';
@@ -20,19 +12,9 @@ import {
   ProjectRelation,
   ProjectState,
 } from '../enums.js';
-import { useApi } from '../hooks/useApi.js';
+import { useApi, useDictionaries } from '../hooks/useApi.js';
 import { useForm } from '../hooks/useForm.js';
 import { PROJECT_TYPE_OPTIONS, STATE_ACTIONS } from '../labels.js';
-
-function useDictionaries() {
-  const [skills, setSkills] = useState([]);
-  const [roleTypes, setRoleTypes] = useState([]);
-  useEffect(() => {
-    getSkills().then(setSkills).catch(() => {});
-    getRoleTypes().then(setRoleTypes).catch(() => {});
-  }, []);
-  return { skills, roleTypes };
-}
 
 function ProjectFields({ form, onFieldChange, error, typeLocked }) {
   return (

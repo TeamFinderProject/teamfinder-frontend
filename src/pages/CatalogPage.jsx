@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getCatalog, getRoleTypes, getSkills } from '../api/endpoints.js';
+import { getCatalog } from '../api/endpoints.js';
 import RequestState from '../components/RequestState.jsx';
 import { ProjectStateBadge, ProjectTypeBadge, Seats } from '../components/ui.jsx';
-import { useApi } from '../hooks/useApi.js';
+import { useApi, useDictionaries } from '../hooks/useApi.js';
 import { PROJECT_TYPE_OPTIONS } from '../labels.js';
 
 const EMPTY_FILTERS = { q: '', type: '', roleTypeId: '', skillId: '', openOnly: true };
@@ -13,14 +13,8 @@ const PAGE_SIZE = 10;
 export default function CatalogPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [applied, setApplied] = useState(EMPTY_FILTERS);
-  const [skills, setSkills] = useState([]);
-  const [roleTypes, setRoleTypes] = useState([]);
+  const { skills, roleTypes } = useDictionaries();
   const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    getSkills().then(setSkills).catch(() => {});
-    getRoleTypes().then(setRoleTypes).catch(() => {});
-  }, []);
 
   const { status, data, error, reload } = useApi(
     () => getCatalog({ ...applied, page, pageSize: PAGE_SIZE }),

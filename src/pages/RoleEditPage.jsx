@@ -1,19 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { closeRole, deleteRole, getProject, getRoleTypes, getSkills, updateRole } from '../api/endpoints.js';
+import { closeRole, deleteRole, getProject, updateRole } from '../api/endpoints.js';
 import { useConfirm } from '../components/ConfirmProvider.jsx';
 import RequestState from '../components/RequestState.jsx';
 import RoleFields, { fromRole, toRoleInput } from '../components/RoleFields.jsx';
 import { ErrorNote } from '../components/ui.jsx';
-import { useApi } from '../hooks/useApi.js';
+import { useApi, useDictionaries } from '../hooks/useApi.js';
 
 /** S-06. Редактирование роли (UC-05). После первой заявки тип и навыки заблокированы (RULE-ROLE-06). */
 export default function RoleEditPage() {
   const { id, roleId } = useParams();
   const navigate = useNavigate();
   const { status, data: project, error: loadError, reload } = useApi(() => getProject(id), [id]);
-  const [skills, setSkills] = useState([]);
-  const [roleTypes, setRoleTypes] = useState([]);
+  const { skills, roleTypes } = useDictionaries();
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -21,10 +20,6 @@ export default function RoleEditPage() {
 
   const role = project?.roles.find((r) => String(r.id) === String(roleId));
 
-  useEffect(() => {
-    getSkills().then(setSkills).catch(() => {});
-    getRoleTypes().then(setRoleTypes).catch(() => {});
-  }, []);
   useEffect(() => {
     if (role) setForm(fromRole(role));
   }, [role]);

@@ -1,28 +1,22 @@
 import { useEffect, useState } from 'react';
-import { getProfile, getRoleTypes, getSkills, saveProfile } from '../api/endpoints.js';
+import { getProfile, saveProfile } from '../api/endpoints.js';
 import RequestState from '../components/RequestState.jsx';
 import TelegramBlock from '../components/TelegramBlock.jsx';
 import { ErrorNote, FieldError } from '../components/ui.jsx';
 import { DEFAULT_SKILL_LEVEL } from '../enums.js';
-import { useApi } from '../hooks/useApi.js';
+import { useApi, useDictionaries } from '../hooks/useApi.js';
 import { useForm } from '../hooks/useForm.js';
 import { SKILL_LEVEL_OPTIONS } from '../labels.js';
 
 /** S-02. Профиль: о себе, интересующие роли, навыки с уровнями (UC-03). Сохраняется целиком PUT /api/profile. */
 export default function ProfilePage() {
   const { status, data, error: loadError, reload } = useApi(getProfile, []);
-  const [skills, setSkills] = useState([]);
-  const [roleTypes, setRoleTypes] = useState([]);
+  const { skills, roleTypes } = useDictionaries();
   const { values: form, setValues: setForm, handleChange } = useForm(null);
   const [newSkill, setNewSkill] = useState({ skillId: '', level: DEFAULT_SKILL_LEVEL });
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    getSkills().then(setSkills).catch(() => {});
-    getRoleTypes().then(setRoleTypes).catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (data) {
