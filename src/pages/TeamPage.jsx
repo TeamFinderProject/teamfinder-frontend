@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { getTeam, leaveTeam, removeMember } from '../api/endpoints.js';
 import { useConfirm } from '../components/ConfirmProvider.jsx';
 import RequestState from '../components/RequestState.jsx';
 import { ErrorNote, ProjectStateBadge, ProjectTypeBadge } from '../components/ui.jsx';
+import { isProjectFinished } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
 
-/** S-08. Команда проекта (UC-13, UC-14). Контакт видят только владелец и участники (RULE-TEAM-07). */
 export default function TeamPage() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -15,12 +15,15 @@ export default function TeamPage() {
   const { status, data: team, error, reload } = useApi(() => getTeam(id), [id]);
   const [actionError, setActionError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef(null);
   const ask = useConfirm();
+
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
 
   if (status !== 'ready') return <RequestState status={status} error={error} onRetry={reload} />;
 
   const isOwner = team.owner.id === user.id;
-  const finished = team.project.state === 'COMPLETED' || team.project.state === 'CANCELLED';
+  const finished = isProjectFinished(team.project.state);
 
   const remove = async (member) => {
     if (!(await ask(`Исключить ${member.displayName} из команды? Место в роли освободится.`, { confirmLabel: 'Исключить', danger: true }))) return;
@@ -43,15 +46,24 @@ export default function TeamPage() {
   };
 
   const copy = async () => {
-    await navigator.clipboard?.writeText(team.externalContactUrl);
-    setCopied(true);
+    if (!team.externalContactUrl || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(team.externalContactUrl);
+      setCopied(true);
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
     <section className="page">
       <div className="page__header">
         <h1 className="page__title">Команда проекта</h1>
-        <Link to={`/projects/${team.project.id}`}>К проекту</Link>
+        <Link className="btn btn--subtle btn--sm" to={`/projects/${team.project.id}`}>
+          ← К проекту
+        </Link>
       </div>
 
       <div className="card">

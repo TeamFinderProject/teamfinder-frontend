@@ -1,7 +1,3 @@
-/**
- * Показывает состояние запроса: загрузка, ошибка или пустой результат.
- * Когда данные есть, возвращает null — экран рисует их сам.
- */
 export default function RequestState({ status, error, onRetry, emptyText }) {
   if (status === 'loading') {
     return (

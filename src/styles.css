@@ -1,6 +1,3 @@
-/* Палитра и оформление — по макетам Figma «TeamFinder UI v1» (ui-design.md).
-   Все карточки: белый фон, обводка 1px, скругление 12px. Заголовки страниц и строки
-   с кнопками лежат прямо на сером фоне, без белой подложки (замечание checkpoint 1). */
 :root {
   --bg: #f4f5f7;
   --surface: #ffffff;
@@ -32,6 +29,18 @@ body {
 
 a {
   color: var(--accent);
+  text-decoration: none;
+}
+
+.inline-link {
+  font-weight: 600;
+  color: var(--accent);
+  border-bottom: 1px solid rgba(59, 89, 204, 0.35);
+  transition: border-color 0.15s ease;
+}
+
+.inline-link:hover {
+  border-bottom-color: var(--accent);
 }
 
 h1,
@@ -46,7 +55,7 @@ h3 {
   flex-direction: column;
 }
 
-/* ---------- Шапка ---------- */
+/* шапка */
 .topbar {
   display: flex;
   align-items: center;
@@ -90,7 +99,7 @@ h3 {
   cursor: pointer;
 }
 
-/* ---------- Уведомления ---------- */
+/* уведомления */
 .bell {
   position: relative;
 }
@@ -164,6 +173,16 @@ h3 {
   text-decoration: none;
 }
 
+.bell__item-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
 .bell__item--new {
   background: var(--accent-soft);
 }
@@ -173,7 +192,7 @@ h3 {
   margin: 0;
 }
 
-/* ---------- Страница ---------- */
+/* страница */
 .main {
   flex: 1;
   width: 100%;
@@ -232,7 +251,7 @@ h3 {
   white-space: pre-line;
 }
 
-/* ---------- Карточки и списки ---------- */
+/* карточки и списки */
 .card {
   position: relative;
   display: flex;
@@ -270,6 +289,18 @@ h3 {
   font-weight: 600;
   color: var(--text);
   text-decoration: none;
+}
+
+.card__title--link:hover,
+.row__title:hover {
+  color: var(--accent);
+}
+
+.card:has(.select--open),
+.role-card:has(.select--open),
+.row:has(.select--open) {
+  z-index: 25;
+  position: relative;
 }
 
 .card__aside {
@@ -327,7 +358,7 @@ h3 {
   background: var(--accent-soft);
 }
 
-/* ---------- Метки ---------- */
+/* бейджи и чипсы */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -386,6 +417,8 @@ h3 {
 
 .chip--toggle {
   border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
   background: var(--surface);
   font: inherit;
   font-size: 14px;
@@ -399,13 +432,22 @@ h3 {
 }
 
 .chip__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
   border: 0;
-  background: none;
+  border-radius: 6px;
+  background: transparent;
   color: var(--muted);
-  font-size: 18px;
-  line-height: 1;
   cursor: pointer;
-  padding: 0 2px;
+  padding: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.chip__remove:hover {
+  background: var(--fail-soft);
+  color: var(--fail);
 }
 
 .lock {
@@ -414,7 +456,7 @@ h3 {
   color: var(--warn);
 }
 
-/* ---------- Формы ---------- */
+/* формы */
 .field {
   display: flex;
   flex-direction: column;
@@ -469,15 +511,161 @@ h3 {
   gap: 12px;
 }
 
+.row .input {
+  width: auto;
+  padding: 7px 12px;
+}
+
+/* кастомный select */
+.select {
+  position: relative;
+  width: 100%;
+}
+
+.select--compact {
+  width: auto;
+}
+
+.select--open {
+  z-index: 35;
+}
+
+.select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, outline-color 0.15s ease;
+}
+
+.select--compact .select__trigger {
+  min-height: 36px;
+  padding: 7px 12px;
+}
+
+.filters .select--compact .select__trigger {
+  min-height: 40px;
+  padding: 9px 13px;
+}
+
+.select__trigger:not(:disabled):hover {
+  border-color: #aeb6c2;
+}
+
+.select--open .select__trigger {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
+}
+
+.select__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select__trigger--placeholder .select__label {
+  color: var(--muted);
+}
+
+.filters .select__trigger--placeholder .select__label {
+  color: var(--text);
+}
+
+.select__chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.select--open .select__chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.select__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 45;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(320px, 88vw);
+  max-height: 252px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(18, 23, 38, 0.13), 0 2px 6px rgba(18, 23, 38, 0.05);
+}
+
+.select__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.select__option:hover {
+  background: var(--bg);
+}
+
+.select__option--placeholder {
+  color: var(--muted);
+}
+
+.select__option--active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.select__option--active:hover {
+  background: #dfe5fa;
+}
+
+.select__check {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
 .inline-form {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .inline-form .input {
   width: auto;
   flex: 1 1 200px;
+}
+
+.inline-form__grow {
+  flex: 1 1 220px;
+  width: auto;
+}
+
+.inline-form__compact {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 165px;
 }
 
 .radio-group {
@@ -515,9 +703,29 @@ h3 {
   flex-wrap: wrap;
 }
 
+.stepper__btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+}
+
 .stepper__value {
-  width: 72px;
+  width: 64px;
+  height: 38px;
+  padding: 0 8px;
   text-align: center;
+  font-weight: 600;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.stepper__value::-webkit-outer-spin-button,
+.stepper__value::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .role-card {
@@ -548,6 +756,14 @@ h3 {
   width: auto;
 }
 
+.filters .check {
+  padding: 9px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
 .filters__search {
   flex: 1 1 200px;
 }
@@ -556,11 +772,12 @@ h3 {
   margin-left: auto;
 }
 
-/* ---------- Кнопки ---------- */
+/* кнопки */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -573,6 +790,53 @@ h3 {
   text-decoration: none;
   position: relative;
   z-index: 1;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn--sm {
+  padding: 6px 13px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.btn--subtle {
+  background: var(--bg);
+  border-color: transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.btn--subtle:not(:disabled):hover {
+  background: #e7eaf0;
+  filter: none;
+}
+
+.btn--ghost-danger {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fail);
+  font-weight: 500;
+}
+
+.btn--ghost-danger:not(:disabled):hover {
+  background: var(--fail-soft);
+  border-color: #f0d0d0;
+  filter: none;
+}
+
+.btn__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .btn--primary {
@@ -603,16 +867,47 @@ h3 {
 }
 
 .link-button {
-  background: none;
+  background: transparent;
   border: 0;
-  padding: 0;
+  border-radius: 7px;
+  padding: 5px 10px;
   font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
   color: var(--accent);
   cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.link-button:hover {
+  background: var(--accent-soft);
 }
 
 .link-button--danger {
   color: var(--fail);
+}
+
+.link-button--danger:hover {
+  background: var(--fail-soft);
+}
+
+.ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ext-link:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .actions {
@@ -626,7 +921,7 @@ h3 {
   justify-content: flex-end;
 }
 
-/* ---------- Сообщения ---------- */
+/* сообщения */
 .note {
   padding: 12px 16px;
   border-radius: 10px;
@@ -653,7 +948,7 @@ h3 {
   border-radius: 8px;
 }
 
-/* ---------- Matching ---------- */
+/* matching */
 .match {
   display: flex;
   flex-direction: column;
@@ -671,20 +966,60 @@ h3 {
 
 .match__list {
   list-style: none;
-  margin: 0;
+  margin: 2px 0 0;
   padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.match__item--ok > span:first-child {
+.match__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  line-height: 1.4;
+}
+
+.match__skill {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.match__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.match__icon--ok {
+  background: #dbf2e4;
+  color: #1b7f4b;
+}
+
+.match__icon--fail {
+  background: #fbe3e3;
+  color: #c53b3b;
+}
+
+.match__interest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ok-soft);
   color: var(--ok);
-}
-
-.match__item--fail > span:first-child {
-  color: var(--fail);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .match__footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
@@ -713,6 +1048,14 @@ h3 {
   margin: 0;
 }
 
+.applicant__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .contact {
   flex: 1;
   text-decoration: none;
@@ -720,7 +1063,7 @@ h3 {
   border-color: var(--bg);
 }
 
-/* ---------- Модальное окно ---------- */
+/* модалка */
 .modal {
   position: fixed;
   inset: 0;
@@ -755,12 +1098,21 @@ h3 {
 }
 
 .modal__close {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   border: 0;
-  background: none;
-  font-size: 26px;
-  line-height: 1;
+  border-radius: 8px;
+  background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.modal__close:hover {
+  background: var(--bg);
+  color: var(--text);
 }
 
 .modal__body {
@@ -770,7 +1122,7 @@ h3 {
   padding: 12px 24px 24px;
 }
 
-/* ---------- Вход ---------- */
+/* вход */
 .auth {
   min-height: 80vh;
   display: grid;
@@ -809,7 +1161,7 @@ h3 {
   border-bottom-color: var(--accent);
 }
 
-/* ---------- Состояния запроса (FR-UX-03) ---------- */
+/* состояния загрузки и ошибок */
 .state {
   display: flex;
   flex-direction: column;
@@ -874,7 +1226,7 @@ h3 {
   }
 }
 
-/* ---------- Пагинация и окна подтверждения ---------- */
+/* пагинация */
 .pager {
   display: flex;
   align-items: center;
@@ -894,7 +1246,7 @@ h3 {
   border-color: var(--fail);
 }
 
-/* ---------- Telegram в профиле ---------- */
+/* telegram */
 .telegram {
   display: flex;
   flex-direction: column;

@@ -1,10 +1,19 @@
 import { useState } from 'react';
-import { SKILL_LEVELS } from '../labels.js';
-import { FieldError } from './ui.jsx';
+import { RequirementType } from '../enums.js';
+import { formatSkillLevelLower, SKILL_LEVEL_OPTIONS } from '../labels.js';
+import { FieldError, Select } from './ui.jsx';
 
-export const emptyRole = () => ({ roleTypeId: '', title: '', description: '', capacity: 1, requirements: [] });
+let nextDraftId = 1;
 
-/** Приводит роль из формы к телу RoleInput контракта (7.3). */
+export const emptyRole = () => ({
+  draftId: `role-draft-${nextDraftId++}`,
+  roleTypeId: '',
+  title: '',
+  description: '',
+  capacity: 1,
+  requirements: [],
+});
+
 export function toRoleInput(role) {
   return {
     roleTypeId: Number(role.roleTypeId) || 0,
@@ -19,7 +28,6 @@ export function toRoleInput(role) {
   };
 }
 
-/** Из роли API — в состояние формы. */
 export function fromRole(role) {
   return {
     roleTypeId: String(role.roleTypeId),
@@ -34,45 +42,49 @@ export function fromRole(role) {
   };
 }
 
-/**
- * Поля одной роли проекта: тип из справочника (RULE-ROLE-04), уточнение названия, описание, места,
- * обязательные и желательные навыки. Навык выбирается один раз на роль (RULE-ROLE-02).
- * prefix — путь поля для ошибок сервера, например "roles[1]".
- */
-export default function RoleFields({ role, onChange, skills, roleTypes, locked = false, error, prefix = '', minCapacity = 1 }) {
-  const set = (field, value) => onChange({ ...role, [field]: value });
+export default function RoleFields({
+  role,
+  onRoleChange,
+  skills,
+  roleTypes,
+  locked = false,
+  error,
+  prefix = '',
+  minCapacity = 1,
+}) {
+  const updateField = (field, value) => onRoleChange({ ...role, [field]: value });
+  const handleFieldChange = (event) => updateField(event.target.name, event.target.value);
   const path = (field) => (prefix ? `${prefix}.${field}` : field);
+  const lowerBound = Math.max(1, minCapacity);
+  const roleTypeOptions = roleTypes.map((t) => ({ value: String(t.id), label: t.name }));
 
   return (
     <div className="role-fields">
       <div className="grid-2">
-        <label className="field">
+        <div className="field">
           <span className="field__label">
             Тип роли {locked && <span className="lock">заблокировано</span>}
           </span>
-          <select
-            className="input"
+          <Select
+            name="roleTypeId"
             value={role.roleTypeId}
+            placeholder="Выберите из справочника"
+            options={roleTypeOptions}
             disabled={locked}
-            onChange={(e) => set('roleTypeId', e.target.value)}
-          >
-            <option value="">Выберите из справочника</option>
-            {roleTypes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+            ariaLabel="Тип роли"
+            onChange={handleFieldChange}
+          />
           <FieldError error={error} field={path('roleTypeId')} />
-        </label>
+        </div>
         <label className="field">
           <span className="field__label">Уточнение названия (необязательно)</span>
           <input
             className="input"
+            name="title"
             value={role.title}
             maxLength={150}
             placeholder="Например, «Backend на Go»"
-            onChange={(e) => set('title', e.target.value)}
+            onChange={handleFieldChange}
           />
           <FieldError error={error} field={path('title')} />
         </label>
@@ -82,74 +94,88 @@ export default function RoleFields({ role, onChange, skills, roleTypes, locked =
         <span className="field__label">Описание</span>
         <input
           className="input"
+          name="description"
           value={role.description}
           maxLength={2000}
           placeholder="Чем будет заниматься участник"
-          onChange={(e) => set('description', e.target.value)}
+          onChange={handleFieldChange}
         />
       </label>
 
-      <label className="field field--narrow">
+      <div className="field field--narrow">
         <span className="field__label">Количество мест</span>
         <div className="stepper">
           <button
             type="button"
-            className="btn"
+            className="btn stepper__btn"
             aria-label="Меньше"
-            disabled={Number(role.capacity) <= Math.max(1, minCapacity)}
-            onClick={() => set('capacity', Number(role.capacity) - 1)}
+            disabled={Number(role.capacity) <= lowerBound}
+            onClick={() => updateField('capacity', Number(role.capacity) - 1)}
           >
             −
           </button>
           <input
             className="input stepper__value"
+            name="capacity"
             type="number"
-            min={Math.max(1, minCapacity)}
+            inputMode="numeric"
+            aria-label="Количество мест"
+            min={lowerBound}
             max={50}
             value={role.capacity}
-            onChange={(e) => set('capacity', e.target.value)}
+            onChange={handleFieldChange}
           />
-          <button type="button" className="btn" aria-label="Больше" onClick={() => set('capacity', Number(role.capacity) + 1)}>
+          <button
+            type="button"
+            className="btn stepper__btn"
+            aria-label="Больше"
+            disabled={Number(role.capacity) >= 50}
+            onClick={() => updateField('capacity', Number(role.capacity) + 1)}
+          >
             +
           </button>
-          {minCapacity > 0 && (
-            <span className="muted small">занято {minCapacity} — меньше сделать нельзя</span>
-          )}
+          {minCapacity > 0 && <span className="muted small">занято {minCapacity} — меньше сделать нельзя</span>}
         </div>
         <FieldError error={error} field={path('capacity')} />
-      </label>
+      </div>
 
       <RequirementsEditor
         title="Обязательные навыки"
-        type="REQUIRED"
+        type={RequirementType.REQUIRED}
         role={role}
         skills={skills}
         locked={locked}
-        onChange={(requirements) => set('requirements', requirements)}
+        onRequirementsChange={(nextRequirements) => updateField('requirements', nextRequirements)}
       />
       <RequirementsEditor
         title="Желательные навыки"
-        type="NICE_TO_HAVE"
+        type={RequirementType.NICE_TO_HAVE}
         role={role}
         skills={skills}
         locked={locked}
-        onChange={(requirements) => set('requirements', requirements)}
+        onRequirementsChange={(nextRequirements) => updateField('requirements', nextRequirements)}
       />
       <FieldError error={error} field={path('requirements')} />
     </div>
   );
 }
 
-function RequirementsEditor({ title, type, role, skills, locked, onChange }) {
+function RequirementsEditor({ title, type, role, skills, locked, onRequirementsChange }) {
   const [skillId, setSkillId] = useState('');
   const [level, setLevel] = useState('');
   const items = role.requirements.filter((r) => r.type === type);
-  const used = new Set(role.requirements.map((r) => r.skillId));
+  const used = new Set(role.requirements.map((r) => String(r.skillId)));
   const skillName = (id) => skills.find((s) => String(s.id) === String(id))?.name ?? `#${id}`;
+  const availableSkillOptions = skills
+    .filter((s) => !used.has(String(s.id)))
+    .map((s) => ({ value: String(s.id), label: s.name }));
 
   const add = () => {
     if (!skillId) return;
-    onChange([...role.requirements, { skillId, type, minimumLevel: type === 'REQUIRED' ? level : '' }]);
+    onRequirementsChange([
+      ...role.requirements,
+      { skillId, type, minimumLevel: type === RequirementType.REQUIRED ? level : '' },
+    ]);
     setSkillId('');
     setLevel('');
   };
@@ -164,15 +190,17 @@ function RequirementsEditor({ title, type, role, skills, locked, onChange }) {
         {items.map((r) => (
           <span key={r.skillId} className="chip">
             {skillName(r.skillId)}
-            {r.minimumLevel && <span className="muted"> · от «{SKILL_LEVELS[r.minimumLevel].toLowerCase()}»</span>}
+            {r.minimumLevel && <span className="muted"> · от «{formatSkillLevelLower(r.minimumLevel)}»</span>}
             {!locked && (
               <button
                 type="button"
                 className="chip__remove"
                 aria-label={`Убрать ${skillName(r.skillId)}`}
-                onClick={() => onChange(role.requirements.filter((x) => x.skillId !== r.skillId))}
+                onClick={() => onRequirementsChange(role.requirements.filter((x) => x.skillId !== r.skillId))}
               >
-                ×
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
               </button>
             )}
           </span>
@@ -180,25 +208,23 @@ function RequirementsEditor({ title, type, role, skills, locked, onChange }) {
       </div>
       {!locked && (
         <div className="inline-form">
-          <select className="input" value={skillId} onChange={(e) => setSkillId(e.target.value)} aria-label="Навык">
-            <option value="">Навык из справочника</option>
-            {skills
-              .filter((s) => !used.has(String(s.id)))
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-          </select>
-          {type === 'REQUIRED' && (
-            <select className="input" value={level} onChange={(e) => setLevel(e.target.value)} aria-label="Минимальный уровень">
-              <option value="">Мин. уровень — любой</option>
-              {Object.entries(SKILL_LEVELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+          <Select
+            className="inline-form__grow"
+            value={skillId}
+            placeholder="Навык из справочника"
+            options={availableSkillOptions}
+            onValueChange={setSkillId}
+            ariaLabel="Навык"
+          />
+          {type === RequirementType.REQUIRED && (
+            <Select
+              className="inline-form__compact"
+              value={level}
+              placeholder="Мин. уровень — любой"
+              options={SKILL_LEVEL_OPTIONS}
+              onValueChange={setLevel}
+              ariaLabel="Минимальный уровень"
+            />
           )}
           <button type="button" className="btn" onClick={add} disabled={!skillId}>
             Добавить

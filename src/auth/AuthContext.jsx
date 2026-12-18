@@ -4,10 +4,6 @@ import * as client from '../api/client.js';
 
 const AuthContext = createContext(null);
 
-/**
- * Сессия пользователя. При старте приложения пробуем восстановить вход по refresh-cookie:
- * access token живёт только в памяти и после перезагрузки страницы теряется.
- */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
@@ -32,7 +28,6 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-/** Пускает на экран только вошедшего пользователя, иначе отправляет на /login и запоминает, куда шёл. */
 export function RequireAuth({ children }) {
   const { user, ready } = useAuth();
   const location = useLocation();

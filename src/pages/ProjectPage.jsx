@@ -1,23 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { applyToRole, getMatch, getProject } from '../api/endpoints.js';
-import MatchBlock, { matchSummaryText } from '../components/MatchBlock.jsx';
+import MatchBlock from '../components/MatchBlock.jsx';
 import RequestState from '../components/RequestState.jsx';
 import { ApplicationStatusBadge, ErrorNote, Modal, ProjectStateBadge, ProjectTypeBadge, Seats } from '../components/ui.jsx';
+import { MatchStatus, ProjectRelation, ProjectState, RequirementType } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
-import { SKILL_LEVELS } from '../labels.js';
+import { formatMatchSummary, formatMissingSkills, formatRequirementList } from '../labels.js';
 
-/** S-04. Страница проекта: роли, соответствие, отклик (UC-07, UC-08). */
 export default function ProjectPage() {
   const { id } = useParams();
   const { status, data: project, error, reload } = useApi(() => getProject(id), [id]);
   const [matches, setMatches] = useState({});
   const [applyRole, setApplyRole] = useState(null);
 
-  const isOwner = project?.myRelation === 'OWNER';
-  const isMember = project?.myRelation === 'MEMBER';
+  const isOwner = project?.myRelation === ProjectRelation.OWNER;
+  const isMember = project?.myRelation === ProjectRelation.MEMBER;
 
-  // Matching считается для каждой роли отдельно и только для кандидата.
   useEffect(() => {
     if (!project || isOwner) return;
     Promise.all(project.roles.map((r) => getMatch(project.id, r.id).then((m) => [r.id, m]).catch(() => [r.id, null]))).then(
@@ -112,13 +111,9 @@ export default function ProjectPage() {
   );
 }
 
-/**
- * Состояния кнопки «Откликнуться» (ui-design.md, S-04). Отключённая кнопка — только подсказка,
- * сервер проверяет те же условия сам (FR-UX-02).
- */
 function ApplyButton({ project, role, application, isMember, onApply }) {
   let reason = null;
-  if (project.state !== 'RECRUITING') reason = 'Набор закрыт';
+  if (project.state !== ProjectState.RECRUITING) reason = 'Набор закрыт';
   else if (isMember) reason = 'Вы в команде';
   else if (application) reason = 'Заявка подана';
   else if (role.isClosed) reason = 'Роль закрыта';
@@ -132,34 +127,26 @@ function ApplyButton({ project, role, application, isMember, onApply }) {
 }
 
 function Requirements({ role }) {
-  const required = role.requirements.filter((r) => r.type === 'REQUIRED');
-  const nice = role.requirements.filter((r) => r.type === 'NICE_TO_HAVE');
+  const required = role.requirements.filter((r) => r.type === RequirementType.REQUIRED);
+  const nice = role.requirements.filter((r) => r.type === RequirementType.NICE_TO_HAVE);
   if (role.requirements.length === 0) return <p className="muted small">Требований к навыкам нет</p>;
   return (
     <p className="muted small">
-      {required.length > 0 && (
-        <>
-          Обязательные:{' '}
-          {required
-            .map((r) => (r.minimumLevel ? `${r.skillName} (от «${SKILL_LEVELS[r.minimumLevel].toLowerCase()}»)` : r.skillName))
-            .join(', ')}
-        </>
-      )}
+      {required.length > 0 && <>Обязательные: {formatRequirementList(required)}</>}
       {required.length > 0 && nice.length > 0 && ' · '}
-      {nice.length > 0 && <>Желательные: {nice.map((r) => r.skillName).join(', ')}</>}
+      {nice.length > 0 && <>Желательные: {formatRequirementList(nice)}</>}
     </p>
   );
 }
 
 const MESSAGE_LIMIT = 1000;
 
-/** S-04a. Модальное окно отклика: роль, итог matching, комментарий. */
 export function ApplyModal({ project, role, match, onClose, onDone }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  const missing = match ? [...match.required, ...match.niceToHave].filter((i) => i.status !== 'MATCHED') : [];
+  const missing = match ? [...match.required, ...match.niceToHave].filter((i) => i.status !== MatchStatus.MATCHED) : [];
 
   const submit = async (event) => {
     event.preventDefault();
@@ -183,18 +170,17 @@ export function ApplyModal({ project, role, match, onClose, onDone }) {
 
         {match && match.profileHasSkills && (
           <div className="match-summary">
-            <span>Соответствие: {matchSummaryText(match.summary)}</span>
-            {missing.length > 0 && (
-              <span className="muted small">
-                Не хватает: {missing.map((i) => (i.status === 'LEVEL_TOO_LOW' ? `${i.skill} (уровень)` : i.skill)).join(', ')}
-              </span>
-            )}
+            <span>Соответствие: {formatMatchSummary(match.summary)}</span>
+            {missing.length > 0 && <span className="muted small">Не хватает: {formatMissingSkills(missing)}</span>}
           </div>
         )}
         {match && !match.profileHasSkills && (
           <div className="note">
-            Заполните навыки в <Link to="/profile">профиле</Link>, чтобы владелец видел соответствие. Заявку можно
-            отправить и сейчас.
+            Заполните навыки в{' '}
+            <Link className="inline-link" to="/profile">
+              профиле
+            </Link>
+            , чтобы владелец видел соответствие. Заявку можно отправить и сейчас.
           </div>
         )}
 

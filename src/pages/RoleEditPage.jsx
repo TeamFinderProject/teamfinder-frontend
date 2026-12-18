@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { closeRole, deleteRole, getProject, getRoleTypes, getSkills, updateRole } from '../api/endpoints.js';
+import { closeRole, deleteRole, getProject, updateRole } from '../api/endpoints.js';
 import { useConfirm } from '../components/ConfirmProvider.jsx';
 import RequestState from '../components/RequestState.jsx';
 import RoleFields, { fromRole, toRoleInput } from '../components/RoleFields.jsx';
 import { ErrorNote } from '../components/ui.jsx';
-import { useApi } from '../hooks/useApi.js';
+import { useApi, useDictionaries } from '../hooks/useApi.js';
 
-/** S-06. Редактирование роли (UC-05). После первой заявки тип и навыки заблокированы (RULE-ROLE-06). */
 export default function RoleEditPage() {
   const { id, roleId } = useParams();
   const navigate = useNavigate();
   const { status, data: project, error: loadError, reload } = useApi(() => getProject(id), [id]);
-  const [skills, setSkills] = useState([]);
-  const [roleTypes, setRoleTypes] = useState([]);
+  const { skills, roleTypes } = useDictionaries();
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -21,10 +19,6 @@ export default function RoleEditPage() {
 
   const role = project?.roles.find((r) => String(r.id) === String(roleId));
 
-  useEffect(() => {
-    getSkills().then(setSkills).catch(() => {});
-    getRoleTypes().then(setRoleTypes).catch(() => {});
-  }, []);
   useEffect(() => {
     if (role) setForm(fromRole(role));
   }, [role]);
@@ -78,7 +72,9 @@ export default function RoleEditPage() {
         <h1 className="page__title">
           Роль проекта <span className="muted page__subtitle">{project.title} · {role.title}</span>
         </h1>
-        <Link to={`/projects/${project.id}/edit`}>К проекту</Link>
+        <Link className="btn btn--subtle btn--sm" to={`/projects/${project.id}/edit`}>
+          ← К проекту
+        </Link>
       </div>
 
       {locked && (
@@ -97,7 +93,7 @@ export default function RoleEditPage() {
           locked={locked}
           error={error}
           minCapacity={role.occupied}
-          onChange={setForm}
+          onRoleChange={setForm}
         />
       </div>
 
@@ -107,7 +103,6 @@ export default function RoleEditPage() {
         <button type="button" className="btn btn--primary" onClick={save}>
           Сохранить
         </button>
-        {/* FR-UX-01: недоступное действие отключаем и подписываем, а не прячем. */}
         <button type="button" className="btn" disabled={role.isClosed} onClick={close}>
           {role.isClosed ? 'Роль закрыта' : 'Закрыть роль'}
         </button>

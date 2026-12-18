@@ -1,33 +1,59 @@
 import { Link } from 'react-router-dom';
-import { SKILL_LEVELS } from '../labels.js';
+import { MatchStatus } from '../enums.js';
+import { formatMatchItemDetail, formatMatchSummary } from '../labels.js';
 
-export const matchSummaryText = (s) =>
-  `${s.requiredMatched} из ${s.requiredTotal} обязательных · ${s.niceToHaveMatched} из ${s.niceToHaveTotal} желательных`;
+export const matchSummaryText = formatMatchSummary;
 
-const level = (value) => (value ? SKILL_LEVELS[value].toLowerCase() : '');
+function StatusIcon({ ok }) {
+  return (
+    <span className={ok ? 'match__icon match__icon--ok' : 'match__icon match__icon--fail'} aria-hidden="true">
+      {ok ? (
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path
+            d="M2.5 6.25L4.85 8.6L9.5 3.6"
+            stroke="currentColor"
+            strokeWidth="1.85"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ) : (
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path
+            d="M3.4 3.4L8.6 8.6M8.6 3.4L3.4 8.6"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
+    </span>
+  );
+}
 
 function Item({ item }) {
-  const ok = item.status === 'MATCHED';
-  let detail = '';
-  if (item.status === 'MISSING') detail = '— нет в профиле';
-  else if (item.minimumLevel) detail = `— уровень ${level(item.userLevel)}, требуется ${level(item.minimumLevel)}`;
-  else if (item.userLevel) detail = `— уровень ${level(item.userLevel)}`;
+  const ok = item.status === MatchStatus.MATCHED;
+  const detail = formatMatchItemDetail(item);
 
   return (
     <li className={ok ? 'match__item match__item--ok' : 'match__item match__item--fail'}>
-      <span aria-hidden="true">{ok ? '✓' : '✕'}</span> {item.skill} <span className="muted">{detail}</span>
+      <StatusIcon ok={ok} />
+      <span className="match__skill">{item.skill}</span>
+      {detail && <span className="muted">{detail}</span>}
     </li>
   );
 }
 
-/** Объяснимое соответствие роли (RULE-MATCH-01…06): по навыкам, без процентов. */
 export default function MatchBlock({ match }) {
   if (!match.profileHasSkills) {
     return (
       <div className="match">
         <strong>Соответствие роли</strong>
         <p className="muted small">
-          В профиле нет навыков — сравнивать не с чем. <Link to="/profile">Заполнить профиль</Link>
+          В профиле нет навыков — сравнивать не с чем.{' '}
+          <Link className="inline-link" to="/profile">
+            Заполнить профиль →
+          </Link>
         </p>
       </div>
     );
@@ -58,7 +84,12 @@ export default function MatchBlock({ match }) {
       )}
       <div className="match__footer">
         <strong>Итог: {matchSummaryText(match.summary)}</strong>
-        {match.roleTypeMatchesInterest && <span className="text-ok small">Роль совпадает с интересующей</span>}
+        {match.roleTypeMatchesInterest && (
+          <span className="match__interest">
+            <StatusIcon ok />
+            Роль совпадает с интересующей
+          </span>
+        )}
       </div>
     </div>
   );

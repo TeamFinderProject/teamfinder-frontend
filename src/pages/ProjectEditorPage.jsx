@@ -1,43 +1,39 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  addRole,
-  changeProjectState,
-  createProject,
-  getProject,
-  getRoleTypes,
-  getSkills,
-  updateProject,
-} from '../api/endpoints.js';
+import { addRole, changeProjectState, createProject, getProject, updateProject } from '../api/endpoints.js';
 import { useConfirm } from '../components/ConfirmProvider.jsx';
 import RequestState from '../components/RequestState.jsx';
 import RoleFields, { emptyRole, toRoleInput } from '../components/RoleFields.jsx';
 import { ErrorNote, FieldError, ProjectStateBadge, Seats } from '../components/ui.jsx';
-import { useApi } from '../hooks/useApi.js';
-import { PROJECT_TYPES, STATE_ACTIONS } from '../labels.js';
+import {
+  DEFAULT_PROJECT_TYPE,
+  EDITABLE_ROLES_STATES,
+  isProjectFinished,
+  ProjectRelation,
+  ProjectState,
+} from '../enums.js';
+import { useApi, useDictionaries } from '../hooks/useApi.js';
+import { useForm } from '../hooks/useForm.js';
+import { PROJECT_TYPE_OPTIONS, STATE_ACTIONS } from '../labels.js';
 
-function useDictionaries() {
-  const [skills, setSkills] = useState([]);
-  const [roleTypes, setRoleTypes] = useState([]);
-  useEffect(() => {
-    getSkills().then(setSkills).catch(() => {});
-    getRoleTypes().then(setRoleTypes).catch(() => {});
-  }, []);
-  return { skills, roleTypes };
-}
-
-function ProjectFields({ form, setForm, error, typeLocked }) {
-  const set = (field) => (event) => setForm((f) => ({ ...f, [field]: event.target.value }));
+function ProjectFields({ form, onFieldChange, error, typeLocked }) {
   return (
     <>
       <label className="field">
         <span className="field__label">Название</span>
-        <input className="input" value={form.title} maxLength={200} onChange={set('title')} />
+        <input className="input" name="title" value={form.title} maxLength={200} onChange={onFieldChange} />
         <FieldError error={error} field="title" />
       </label>
       <label className="field">
         <span className="field__label">Описание</span>
-        <textarea className="input textarea" rows={3} value={form.description} maxLength={5000} onChange={set('description')} />
+        <textarea
+          className="input textarea"
+          name="description"
+          rows={3}
+          value={form.description}
+          maxLength={5000}
+          onChange={onFieldChange}
+        />
         <FieldError error={error} field="description" />
       </label>
       <div className="field">
@@ -45,7 +41,7 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
           Тип проекта {typeLocked && <span className="lock">меняется только в черновике</span>}
         </span>
         <div className="radio-group">
-          {Object.entries(PROJECT_TYPES).map(([value, label]) => (
+          {PROJECT_TYPE_OPTIONS.map(({ value, label }) => (
             <label key={value} className={form.type === value ? 'radio radio--active' : 'radio'}>
               <input
                 type="radio"
@@ -53,7 +49,7 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
                 value={value}
                 checked={form.type === value}
                 disabled={typeLocked}
-                onChange={set('type')}
+                onChange={onFieldChange}
               />
               {label}
             </label>
@@ -65,9 +61,10 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
         <span className="field__label">Внешний контакт команды (необязательно)</span>
         <input
           className="input"
+          name="externalContactUrl"
           value={form.externalContactUrl}
           placeholder="https://t.me/..."
-          onChange={set('externalContactUrl')}
+          onChange={onFieldChange}
         />
         <FieldError error={error} field="externalContactUrl" />
       </label>
@@ -75,11 +72,15 @@ function ProjectFields({ form, setForm, error, typeLocked }) {
   );
 }
 
-/** S-05, режим «Создание»: проект и роли одной формой, один запрос POST /api/projects (UC-04). */
 export function ProjectCreatePage() {
   const navigate = useNavigate();
   const { skills, roleTypes } = useDictionaries();
-  const [form, setForm] = useState({ title: '', description: '', type: 'PET_PROJECT', externalContactUrl: '' });
+  const { values: form, handleChange } = useForm({
+    title: '',
+    description: '',
+    type: DEFAULT_PROJECT_TYPE,
+    externalContactUrl: '',
+  });
   const [roles, setRoles] = useState([emptyRole()]);
   const [publish, setPublish] = useState(false);
   const [error, setError] = useState(null);
@@ -110,7 +111,7 @@ export function ProjectCreatePage() {
       <h1 className="page__title">Новый проект</h1>
 
       <div className="card">
-        <ProjectFields form={form} setForm={setForm} error={error} />
+        <ProjectFields form={form} onFieldChange={handleChange} error={error} />
       </div>
 
       <div className="card">
@@ -124,13 +125,13 @@ export function ProjectCreatePage() {
 
         {roles.length === 0 && <p className="muted">Роли можно добавить и позже, но открыть набор без ролей нельзя.</p>}
         {roles.map((role, index) => (
-          <div key={index} className="role-card">
+          <div key={role.draftId} className="role-card">
             <div className="card__row">
               <strong>Роль {index + 1}</strong>
               <button
                 type="button"
-                className="link-button link-button--danger card__aside"
-                onClick={() => setRoles((list) => list.filter((_, i) => i !== index))}
+                className="btn btn--sm btn--ghost-danger card__aside"
+                onClick={() => setRoles((list) => list.filter((item) => item.draftId !== role.draftId))}
               >
                 Удалить роль
               </button>
@@ -142,7 +143,9 @@ export function ProjectCreatePage() {
               error={error}
               prefix={`roles[${index}]`}
               minCapacity={0}
-              onChange={(next) => setRoles((list) => list.map((r, i) => (i === index ? next : r)))}
+              onRoleChange={(next) =>
+                setRoles((list) => list.map((item) => (item.draftId === role.draftId ? { ...next, draftId: role.draftId } : item)))
+              }
             />
           </div>
         ))}
@@ -167,12 +170,11 @@ export function ProjectCreatePage() {
   );
 }
 
-/** S-05, режим «Редактирование»: поля проекта, состояние, список ролей (UC-15, UC-16). */
 export function ProjectEditPage() {
   const { id } = useParams();
   const { skills, roleTypes } = useDictionaries();
   const { status, data: project, error: loadError, reload } = useApi(() => getProject(id), [id]);
-  const [form, setForm] = useState(null);
+  const { values: form, setValues: setForm, handleChange } = useForm(null);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [newRole, setNewRole] = useState(null);
@@ -187,12 +189,14 @@ export function ProjectEditPage() {
         externalContactUrl: project.externalContactUrl ?? '',
       });
     }
-  }, [project]);
+  }, [project, setForm]);
 
   if (status !== 'ready' || !form) return <RequestState status={status} error={loadError} onRetry={reload} />;
-  if (project.myRelation !== 'OWNER') return <div className="state state--error">Управлять проектом может только владелец</div>;
+  if (project.myRelation !== ProjectRelation.OWNER) {
+    return <div className="state state--error">Управлять проектом может только владелец</div>;
+  }
 
-  const finished = project.state === 'COMPLETED' || project.state === 'CANCELLED';
+  const finished = isProjectFinished(project.state);
 
   const save = async (event) => {
     event.preventDefault();
@@ -202,8 +206,8 @@ export function ProjectEditPage() {
       await updateProject(project.id, {
         title: form.title.trim(),
         description: form.description.trim(),
-        type: project.state === 'DRAFT' ? form.type : undefined,
-        externalContactUrl: form.externalContactUrl.trim(), // "" — очистить контакт
+        type: project.state === ProjectState.DRAFT ? form.type : undefined,
+        externalContactUrl: form.externalContactUrl.trim(), // пустая строка очищает контакт
       });
       setSaved(true);
       reload();
@@ -238,11 +242,21 @@ export function ProjectEditPage() {
     <section className="page">
       <div className="page__header">
         <h1 className="page__title">Управление проектом</h1>
-        <Link to={`/projects/${project.id}`}>К странице проекта</Link>
+        <Link className="btn btn--subtle btn--sm" to={`/projects/${project.id}`}>
+          ← К странице проекта
+        </Link>
       </div>
 
       <form className="card" onSubmit={save} noValidate>
-        <ProjectFields form={form} setForm={setForm} error={error} typeLocked={project.state !== 'DRAFT'} />
+        <ProjectFields
+          form={form}
+          onFieldChange={(event) => {
+            setSaved(false);
+            handleChange(event);
+          }}
+          error={error}
+          typeLocked={project.state !== ProjectState.DRAFT}
+        />
         <div className="actions">
           <button type="submit" className="btn btn--primary" disabled={finished}>
             Сохранить
@@ -283,7 +297,7 @@ export function ProjectEditPage() {
       <div className="card">
         <div className="card__row">
           <h2 className="card__title">Роли проекта</h2>
-          {!newRole && ['DRAFT', 'RECRUITING'].includes(project.state) && (
+          {!newRole && EDITABLE_ROLES_STATES.includes(project.state) && (
             <button type="button" className="btn btn--primary card__aside" onClick={() => setNewRole(emptyRole())}>
               + Добавить роль
             </button>
@@ -296,7 +310,7 @@ export function ProjectEditPage() {
               <Seats occupied={r.occupied} capacity={r.capacity} />
               {r.isClosed && <span className="muted small">набор закрыт</span>}
               {!finished && (
-                <Link className="row__action" to={`/projects/${project.id}/roles/${r.id}/edit`}>
+                <Link className="btn btn--sm row__action" to={`/projects/${project.id}/roles/${r.id}/edit`}>
                   Редактировать
                 </Link>
               )}
@@ -311,7 +325,7 @@ export function ProjectEditPage() {
               roleTypes={roleTypes}
               error={error}
               minCapacity={0}
-              onChange={setNewRole}
+              onRoleChange={setNewRole}
             />
             <div className="actions">
               <button type="button" className="btn btn--primary" onClick={saveNewRole}>

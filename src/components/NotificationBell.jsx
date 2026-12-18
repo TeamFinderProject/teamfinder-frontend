@@ -1,22 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getNotifications, readAllNotifications, readNotification } from '../api/endpoints.js';
 import { formatDateTime } from '../labels.js';
 
 const POLL_MS = 30000;
 
-/** S-09: колокольчик с числом непрочитанных и список уведомлений. */
 export default function NotificationBell() {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
 
-  const load = () => getNotifications().then(setItems).catch(() => {});
-
   useEffect(() => {
+    let active = true;
+    const load = () =>
+      getNotifications()
+        .then((data) => {
+          if (active) setItems(data);
+        })
+        .catch(() => {});
+
     load();
     const timer = setInterval(load, POLL_MS);
-    return () => clearInterval(timer);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -30,12 +38,15 @@ export default function NotificationBell() {
 
   const unread = items.filter((n) => !n.isRead).length;
 
-  // Открыли уведомление — отмечаем прочитанным только его.
-  const openItem = (n) => {
+  const markRead = useCallback((notification) => {
+    if (notification.isRead) return;
+    setItems((list) => list.map((x) => (x.id === notification.id ? { ...x, isRead: true } : x)));
+    readNotification(notification.id).catch(() => {});
+  }, []);
+
+  const openItem = (notification) => {
     setOpen(false);
-    if (n.isRead) return;
-    setItems((list) => list.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
-    readNotification(n.id).catch(() => {});
+    markRead(notification);
   };
 
   const readAll = async () => {
@@ -78,8 +89,12 @@ export default function NotificationBell() {
                   <Link to={`/projects/${n.projectId}`} onClick={() => openItem(n)}>
                     {n.text}
                   </Link>
-                ) : (
+                ) : n.isRead ? (
                   <span>{n.text}</span>
+                ) : (
+                  <button type="button" className="bell__item-btn" onClick={() => markRead(n)}>
+                    {n.text}
+                  </button>
                 )}
                 <span className="muted small">{formatDateTime(n.createdAt)}</span>
               </li>
