@@ -1,6 +1,3 @@
-/* Палитра и оформление — по макетам Figma «TeamFinder UI v1» (ui-design.md).
-   Все карточки: белый фон, обводка 1px, скругление 12px. Заголовки страниц и строки
-   с кнопками лежат прямо на сером фоне, без белой подложки (замечание checkpoint 1). */
 :root {
   --bg: #f4f5f7;
   --surface: #ffffff;
@@ -58,7 +55,7 @@ h3 {
   flex-direction: column;
 }
 
-/* ---------- Шапка ---------- */
+/* шапка */
 .topbar {
   display: flex;
   align-items: center;
@@ -102,7 +99,7 @@ h3 {
   cursor: pointer;
 }
 
-/* ---------- Уведомления ---------- */
+/* уведомления */
 .bell {
   position: relative;
 }
@@ -195,7 +192,7 @@ h3 {
   margin: 0;
 }
 
-/* ---------- Страница ---------- */
+/* страница */
 .main {
   flex: 1;
   width: 100%;
@@ -254,7 +251,7 @@ h3 {
   white-space: pre-line;
 }
 
-/* ---------- Карточки и списки ---------- */
+/* карточки и списки */
 .card {
   position: relative;
   display: flex;
@@ -361,7 +358,7 @@ h3 {
   background: var(--accent-soft);
 }
 
-/* ---------- Метки ---------- */
+/* бейджи и чипсы */
 .badge {
   display: inline-block;
   padding: 3px 10px;
@@ -459,7 +456,7 @@ h3 {
   color: var(--warn);
 }
 
-/* ---------- Формы ---------- */
+/* формы */
 .field {
   display: flex;
   flex-direction: column;
@@ -519,7 +516,7 @@ h3 {
   padding: 7px 12px;
 }
 
-/* ---------- Кастомный Select ---------- */
+/* кастомный select */
 .select {
   position: relative;
   width: 100%;
@@ -775,7 +772,7 @@ h3 {
   margin-left: auto;
 }
 
-/* ---------- Кнопки ---------- */
+/* кнопки */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -924,7 +921,7 @@ h3 {
   justify-content: flex-end;
 }
 
-/* ---------- Сообщения ---------- */
+/* сообщения */
 .note {
   padding: 12px 16px;
   border-radius: 10px;
@@ -951,7 +948,7 @@ h3 {
   border-radius: 8px;
 }
 
-/* ---------- Matching ---------- */
+/* matching */
 .match {
   display: flex;
   flex-direction: column;
@@ -1066,7 +1063,7 @@ h3 {
   border-color: var(--bg);
 }
 
-/* ---------- Модальное окно ---------- */
+/* модалка */
 .modal {
   position: fixed;
   inset: 0;
@@ -1125,7 +1122,7 @@ h3 {
   padding: 12px 24px 24px;
 }
 
-/* ---------- Вход ---------- */
+/* вход */
 .auth {
   min-height: 80vh;
   display: grid;
@@ -1164,7 +1161,7 @@ h3 {
   border-bottom-color: var(--accent);
 }
 
-/* ---------- Состояния запроса (FR-UX-03) ---------- */
+/* состояния загрузки и ошибок */
 .state {
   display: flex;
   flex-direction: column;
@@ -1229,7 +1226,7 @@ h3 {
   }
 }
 
-/* ---------- Пагинация и окна подтверждения ---------- */
+/* пагинация */
 .pager {
   display: flex;
   align-items: center;
@@ -1249,7 +1246,7 @@ h3 {
   border-color: var(--fail);
 }
 
-/* ---------- Telegram в профиле ---------- */
+/* telegram */
 .telegram {
   display: flex;
   flex-direction: column;

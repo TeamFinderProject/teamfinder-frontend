@@ -5,7 +5,6 @@ import { formatDateTime } from '../labels.js';
 
 const POLL_MS = 30000;
 
-/** S-09: колокольчик с числом непрочитанных и список уведомлений. */
 export default function NotificationBell() {
   const [items, setItems] = useState([]);
   const [open, setOpen] = useState(false);
@@ -45,7 +44,6 @@ export default function NotificationBell() {
     readNotification(notification.id).catch(() => {});
   }, []);
 
-  // Открыли уведомление со ссылкой — закрываем панель и отмечаем прочитанным только его.
   const openItem = (notification) => {
     setOpen(false);
     markRead(notification);

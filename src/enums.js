@@ -1,7 +1,3 @@
-// Значения перечислений контракта API (api-contracts-v1.md, раздел 13.4).
-// Все проверки статусов, типов и уровней в компонентах используют эти константы,
-// чтобы не дублировать строковые литералы по проекту.
-
 export const ProjectType = Object.freeze({
   PET_PROJECT: 'PET_PROJECT',
   HACKATHON: 'HACKATHON',

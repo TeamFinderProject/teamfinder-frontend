@@ -14,7 +14,6 @@ export const emptyRole = () => ({
   requirements: [],
 });
 
-/** Приводит роль из формы к телу RoleInput контракта (7.3). */
 export function toRoleInput(role) {
   return {
     roleTypeId: Number(role.roleTypeId) || 0,
@@ -29,7 +28,6 @@ export function toRoleInput(role) {
   };
 }
 
-/** Из роли API — в состояние формы. */
 export function fromRole(role) {
   return {
     roleTypeId: String(role.roleTypeId),
@@ -44,12 +42,6 @@ export function fromRole(role) {
   };
 }
 
-/**
- * Поля одной роли проекта: тип из справочника (RULE-ROLE-04), уточнение названия, описание, места,
- * обязательные и желательные навыки. Навык выбирается один раз на роль (RULE-ROLE-02).
- * onRoleChange получает обновлённый объект роли (отдельно от DOM-события onChange).
- * prefix — путь поля для ошибок сервера, например "roles[1]".
- */
 export default function RoleFields({
   role,
   onRoleChange,

@@ -1,10 +1,5 @@
 import { useCallback, useState } from 'react';
 
-/**
- * Управление состоянием формы без каррированных обработчиков на каждое поле.
- * Обычные поля с атрибутом name используют общий handleChange,
- * а составные поля обновляются через явный setField(name, value).
- */
 export function useForm(initialValues) {
   const [values, setValues] = useState(initialValues);
 

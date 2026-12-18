@@ -4,7 +4,6 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import { FieldError } from '../components/ui.jsx';
 import { useForm } from '../hooks/useForm.js';
 
-/** S-01. Вход и регистрация (UC-01, UC-02). */
 export default function LoginPage() {
   const { user, login, register } = useAuth();
   const navigate = useNavigate();
@@ -30,7 +29,6 @@ export default function LoginPage() {
         navigate(location.state?.from || '/catalog', { replace: true });
       } else {
         await register(form.email, form.password, form.displayName);
-        // UC-01: после регистрации пользователь сразу вошёл и попадает в профиль.
         navigate('/profile', { replace: true });
       }
     } catch (e) {
@@ -116,7 +114,6 @@ export default function LoginPage() {
           </label>
         )}
 
-        {/* FR-AUTH-07: при неверном входе — общее сообщение без указания поля. */}
         {error && !error.errors && <div className="note note--error">{error.message}</div>}
 
         <button type="submit" className="btn btn--primary btn--wide" disabled={busy}>

@@ -8,7 +8,6 @@ import { useApi, useDictionaries } from '../hooks/useApi.js';
 import { useForm } from '../hooks/useForm.js';
 import { SKILL_LEVEL_OPTIONS } from '../labels.js';
 
-/** S-02. Профиль: о себе, интересующие роли, навыки с уровнями (UC-03). Сохраняется целиком PUT /api/profile. */
 export default function ProfilePage() {
   const { status, data, error: loadError, reload } = useApi(getProfile, []);
   const { skills, roleTypes } = useDictionaries();
@@ -56,7 +55,6 @@ export default function ProfilePage() {
   const addSkill = () => {
     if (!newSkill.skillId) return;
     setSaved(false);
-    // RULE-PROF-02: уже добавленный навык не предлагается повторно.
     setForm((f) => ({ ...f, skills: [...f.skills, { skillId: Number(newSkill.skillId), level: newSkill.level }] }));
     setNewSkill({ skillId: '', level: DEFAULT_SKILL_LEVEL });
   };

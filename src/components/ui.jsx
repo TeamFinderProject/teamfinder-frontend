@@ -31,13 +31,11 @@ export function ApplicationStatusBadge({ status, closeReason }) {
   return <Badge tone={tone}>{formatApplicationStatus(status, closeReason)}</Badge>;
 }
 
-/** Заполненность роли везде в одном формате «занято / всего» (FR-ROLE-07). */
 export function Seats({ occupied, capacity }) {
   const full = occupied >= capacity;
   return <span className={full ? 'seats seats--full' : 'seats'}>{`${occupied} / ${capacity}`}</span>;
 }
 
-/** Сообщение об ошибке API: текст message от сервера (FR-UX-04). */
 export function ErrorNote({ error }) {
   if (!error) return null;
   return (
@@ -47,17 +45,12 @@ export function ErrorNote({ error }) {
   );
 }
 
-/** Ошибка конкретного поля из errors ответа VALIDATION_ERROR. */
 export function FieldError({ error, field }) {
   const messages = error?.errors?.[field];
   if (!messages?.length) return null;
   return <span className="field__error">{messages.join(' ')}</span>;
 }
 
-/**
- * Кастомный выпадающий список вместо системного <select>:
- * аккуратная стрелка-шеврон и стилизованное меню в палитре приложения.
- */
 export function Select({
   name,
   value,

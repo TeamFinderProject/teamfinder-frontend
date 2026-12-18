@@ -8,7 +8,6 @@ import { MatchStatus, ProjectRelation, ProjectState, RequirementType } from '../
 import { useApi } from '../hooks/useApi.js';
 import { formatMatchSummary, formatMissingSkills, formatRequirementList } from '../labels.js';
 
-/** S-04. Страница проекта: роли, соответствие, отклик (UC-07, UC-08). */
 export default function ProjectPage() {
   const { id } = useParams();
   const { status, data: project, error, reload } = useApi(() => getProject(id), [id]);
@@ -18,7 +17,6 @@ export default function ProjectPage() {
   const isOwner = project?.myRelation === ProjectRelation.OWNER;
   const isMember = project?.myRelation === ProjectRelation.MEMBER;
 
-  // Matching считается для каждой роли отдельно и только для кандидата.
   useEffect(() => {
     if (!project || isOwner) return;
     Promise.all(project.roles.map((r) => getMatch(project.id, r.id).then((m) => [r.id, m]).catch(() => [r.id, null]))).then(
@@ -113,10 +111,6 @@ export default function ProjectPage() {
   );
 }
 
-/**
- * Состояния кнопки «Откликнуться» (ui-design.md, S-04). Отключённая кнопка — только подсказка,
- * сервер проверяет те же условия сам (FR-UX-02).
- */
 function ApplyButton({ project, role, application, isMember, onApply }) {
   let reason = null;
   if (project.state !== ProjectState.RECRUITING) reason = 'Набор закрыт';
@@ -147,7 +141,6 @@ function Requirements({ role }) {
 
 const MESSAGE_LIMIT = 1000;
 
-/** S-04a. Модальное окно отклика: роль, итог matching, комментарий. */
 export function ApplyModal({ project, role, match, onClose, onDone }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);

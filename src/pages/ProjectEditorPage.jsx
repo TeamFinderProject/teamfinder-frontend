@@ -72,7 +72,6 @@ function ProjectFields({ form, onFieldChange, error, typeLocked }) {
   );
 }
 
-/** S-05, режим «Создание»: проект и роли одной формой, один запрос POST /api/projects (UC-04). */
 export function ProjectCreatePage() {
   const navigate = useNavigate();
   const { skills, roleTypes } = useDictionaries();
@@ -171,7 +170,6 @@ export function ProjectCreatePage() {
   );
 }
 
-/** S-05, режим «Редактирование»: поля проекта, состояние, список ролей (UC-15, UC-16). */
 export function ProjectEditPage() {
   const { id } = useParams();
   const { skills, roleTypes } = useDictionaries();
@@ -209,7 +207,7 @@ export function ProjectEditPage() {
         title: form.title.trim(),
         description: form.description.trim(),
         type: project.state === ProjectState.DRAFT ? form.type : undefined,
-        externalContactUrl: form.externalContactUrl.trim(), // "" — очистить контакт
+        externalContactUrl: form.externalContactUrl.trim(), // пустая строка очищает контакт
       });
       setSaved(true);
       reload();

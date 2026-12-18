@@ -1,4 +1,3 @@
-// Подписи для значений перечислений из src/enums.js и чистые функции форматирования строк.
 import {
   ApplicationStatus,
   CloseReason,
@@ -50,7 +49,6 @@ const toOptions = (dict) =>
 export const PROJECT_TYPE_OPTIONS = toOptions(PROJECT_TYPES);
 export const SKILL_LEVEL_OPTIONS = toOptions(SKILL_LEVELS);
 
-/** Допустимые переходы проекта для владельца (13.2 контракта). */
 export const STATE_ACTIONS = Object.freeze({
   [ProjectState.DRAFT]: [
     { action: 'publish', label: 'Открыть набор', kind: 'primary' },

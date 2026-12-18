@@ -15,7 +15,6 @@ import { ApplicationStatus, ProjectState } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
 import { formatCandidateSkills, formatDate, formatMatchSummary } from '../labels.js';
 
-/** S-07, режим «Мои заявки» (UC-09). Отозвать можно только заявку в статусе PENDING (RULE-APP-03). */
 export function MyApplicationsPage() {
   const { status, data, error, reload } = useApi(getMyApplications, []);
   const [actionError, setActionError] = useState(null);
@@ -55,7 +54,6 @@ export function MyApplicationsPage() {
                     Команда
                   </Link>
                 )}
-                {/* FR-UX-01: недоступное действие отключается, а не прячется. */}
                 <button
                   type="button"
                   className="btn"
@@ -74,7 +72,6 @@ export function MyApplicationsPage() {
   );
 }
 
-/** S-07, режим «Заявки проекта» для владельца (UC-10, UC-11, UC-12). */
 export function ProjectApplicationsPage() {
   const { id } = useParams();
   const [onlyPending, setOnlyPending] = useState(true);
@@ -92,7 +89,6 @@ export function ProjectApplicationsPage() {
     try {
       await fn(applicationId);
     } catch (e) {
-      // Например, ROLE_FULL: место занял другой кандидат — показываем причину и обновляем данные.
       setActionError(e);
     }
     apps.reload();

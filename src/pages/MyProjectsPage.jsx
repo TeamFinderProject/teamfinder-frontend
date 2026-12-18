@@ -5,7 +5,6 @@ import { Badge, ProjectStateBadge, ProjectTypeBadge, Seats } from '../components
 import { ProjectRelation, ProjectState } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
 
-/** S-10. Мои проекты: где я владелец (включая черновики) или участник. У владельца — число новых заявок (BR-26). */
 export default function MyProjectsPage() {
   const { status, data, error, reload } = useApi(getMyProjects, []);
 

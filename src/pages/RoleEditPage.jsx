@@ -7,7 +7,6 @@ import RoleFields, { fromRole, toRoleInput } from '../components/RoleFields.jsx'
 import { ErrorNote } from '../components/ui.jsx';
 import { useApi, useDictionaries } from '../hooks/useApi.js';
 
-/** S-06. Редактирование роли (UC-05). После первой заявки тип и навыки заблокированы (RULE-ROLE-06). */
 export default function RoleEditPage() {
   const { id, roleId } = useParams();
   const navigate = useNavigate();
@@ -104,7 +103,6 @@ export default function RoleEditPage() {
         <button type="button" className="btn btn--primary" onClick={save}>
           Сохранить
         </button>
-        {/* FR-UX-01: недоступное действие отключаем и подписываем, а не прячем. */}
         <button type="button" className="btn" disabled={role.isClosed} onClick={close}>
           {role.isClosed ? 'Роль закрыта' : 'Закрыть роль'}
         </button>

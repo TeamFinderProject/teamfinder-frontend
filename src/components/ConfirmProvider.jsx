@@ -3,11 +3,6 @@ import { Modal } from './ui.jsx';
 
 const ConfirmContext = createContext(null);
 
-/**
- * Окно подтверждения в стиле приложения вместо стандартного window.confirm.
- * Использование: const ask = useConfirm(); if (!(await ask('Удалить роль?'))) return;
- * Подтверждаются необратимые действия: принятие, исключение, выход, смена состояния проекта (ui-design.md, §5).
- */
 export function ConfirmProvider({ children }) {
   const [dialog, setDialog] = useState(null);
   const resolver = useRef(null);
@@ -22,7 +17,6 @@ export function ConfirmProvider({ children }) {
     [],
   );
 
-  // setDialog (диспатчер useState) и объект resolver (useRef) стабильны весь жизненный цикл компонента.
   const close = useCallback((result) => {
     setDialog(null);
     resolver.current?.(result);
@@ -46,7 +40,6 @@ export function ConfirmProvider({ children }) {
               <button
                 type="button"
                 className={dialog.danger ? 'btn btn--danger-solid' : 'btn btn--primary'}
-                // Фокус на кнопке подтверждения: Enter подтверждает, Esc отменяет.
                 autoFocus
                 onClick={handleConfirm}
               >

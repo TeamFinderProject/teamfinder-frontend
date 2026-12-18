@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getRoleTypes, getSkills } from '../api/endpoints.js';
 
-/**
- * Выполняет запрос к API и отдаёт одно из четырёх состояний:
- *   loading — запрос выполняется
- *   error   — запрос не удался
- *   empty   — запрос удался, но данных нет (пустой массив или страница без элементов)
- *   ready   — есть данные
- * FR-UX-03: каждый экран со списком обрабатывает загрузку, ошибку и пустой результат.
- * Счётчик requestIdRef защищает от гонки запросов и при смене deps, и при ручном reload().
- */
 export function useApi(fetcher, deps = []) {
   const [state, setState] = useState({ status: 'loading', data: null, error: null });
+  // счётчик нужен, чтобы более старый ответ не перетёр свежий
   const requestIdRef = useRef(0);
   const mountedRef = useRef(true);
 
@@ -72,9 +64,6 @@ function fetchDictionaries() {
   return dictionariesPromise;
 }
 
-/**
- * Загружает справочники навыков и типов ролей один раз за сессию и переиспользует их между экранами.
- */
 export function useDictionaries() {
   const [dictionaries, setDictionaries] = useState(
     () => cachedDictionaries ?? { skills: [], roleTypes: [] },

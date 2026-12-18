@@ -9,7 +9,6 @@ import { PROJECT_TYPE_OPTIONS } from '../labels.js';
 const EMPTY_FILTERS = { q: '', type: '', roleTypeId: '', skillId: '', openOnly: true };
 const PAGE_SIZE = 10;
 
-/** S-03. Каталог проектов с фильтрами (UC-06). Черновики backend в каталог не отдаёт. */
 export default function CatalogPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [applied, setApplied] = useState(EMPTY_FILTERS);
@@ -24,7 +23,6 @@ export default function CatalogPage() {
   const roleTypeOptions = roleTypes.map((r) => ({ value: String(r.id), label: r.name }));
   const skillOptions = skills.map((s) => ({ value: String(s.id), label: s.name }));
 
-  // Новый фильтр — снова с первой страницы.
   const apply = (next) => {
     setApplied(next);
     setPage(1);

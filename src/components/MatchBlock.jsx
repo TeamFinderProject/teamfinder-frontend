@@ -44,7 +44,6 @@ function Item({ item }) {
   );
 }
 
-/** Объяснимое соответствие роли (RULE-MATCH-01…06): по навыкам, без процентов. */
 export default function MatchBlock({ match }) {
   if (!match.profileHasSkills) {
     return (

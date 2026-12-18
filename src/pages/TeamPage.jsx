@@ -8,7 +8,6 @@ import { ErrorNote, ProjectStateBadge, ProjectTypeBadge } from '../components/ui
 import { isProjectFinished } from '../enums.js';
 import { useApi } from '../hooks/useApi.js';
 
-/** S-08. Команда проекта (UC-13, UC-14). Контакт видят только владелец и участники (RULE-TEAM-07). */
 export default function TeamPage() {
   const { id } = useParams();
   const { user } = useAuth();
