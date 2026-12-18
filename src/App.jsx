@@ -13,18 +13,17 @@ import ProjectPage from './pages/ProjectPage.jsx';
 import RoleEditPage from './pages/RoleEditPage.jsx';
 import TeamPage from './pages/TeamPage.jsx';
 
-// Экраны из ui-design.md (teamfinder-docs). Все, кроме входа, требуют авторизации.
 const PROTECTED = [
-  { path: '/catalog', element: <CatalogPage /> }, // S-03
-  { path: '/profile', element: <ProfilePage /> }, // S-02
-  { path: '/projects/new', element: <ProjectCreatePage /> }, // S-05 создание
+  { path: '/catalog', element: <CatalogPage /> },
+  { path: '/profile', element: <ProfilePage /> },
+  { path: '/projects/new', element: <ProjectCreatePage /> },
   { path: '/projects/mine', element: <MyProjectsPage /> },
-  { path: '/projects/:id', element: <ProjectPage /> }, // S-04 + S-04a
-  { path: '/projects/:id/edit', element: <ProjectEditPage /> }, // S-05 редактирование
-  { path: '/projects/:id/roles/:roleId/edit', element: <RoleEditPage /> }, // S-06
-  { path: '/projects/:id/applications', element: <ProjectApplicationsPage /> }, // S-07 владелец
-  { path: '/projects/:id/team', element: <TeamPage /> }, // S-08
-  { path: '/applications', element: <MyApplicationsPage /> }, // S-07 кандидат
+  { path: '/projects/:id', element: <ProjectPage /> },
+  { path: '/projects/:id/edit', element: <ProjectEditPage /> },
+  { path: '/projects/:id/roles/:roleId/edit', element: <RoleEditPage /> },
+  { path: '/projects/:id/applications', element: <ProjectApplicationsPage /> },
+  { path: '/projects/:id/team', element: <TeamPage /> },
+  { path: '/applications', element: <MyApplicationsPage /> },
 ];
 
 export default function App() {

@@ -1,11 +1,4 @@
-// Единая точка обращения к backend по контракту api-contracts-v1.md (teamfinder-docs).
-//
-// Аутентификация (docs/adr-001-authentication.md):
-// - access token (JWT, 15 минут) хранится только в памяти — в переменной ниже, не в localStorage;
-// - refresh token лежит в HttpOnly-cookie tf_refresh, JS его не видит, браузер отправляет его сам;
-// - на ответ 401 клиент один раз обновляет access token через POST /api/auth/refresh и повторяет запрос;
-// - одновременные запросы ждут одно общее обновление (refreshPromise), а не запускают несколько.
-
+// access token держим в памяти, refresh ходит в HttpOnly-cookie
 const BASE = import.meta.env.VITE_API_BASE_URL ?? '';
 
 let accessToken = null;
@@ -17,14 +10,11 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
     this.status = status;
-    // Стабильный код из раздела 14 контракта: ROLE_FULL, DUPLICATE_APPLICATION ...
     this.code = code;
-    // Для VALIDATION_ERROR: { "roles[1].capacity": ["..."] }
     this.errors = errors;
   }
 }
 
-/** Подписка на изменение сессии (вход, выход, истечение). Возвращает функцию отписки. */
 export function onSessionChange(listener) {
   sessionListeners.add(listener);
   return () => sessionListeners.delete(listener);
@@ -68,7 +58,6 @@ async function parse(response) {
   const data = text ? safeJson(text) : null;
 
   if (!response.ok) {
-    // Формат ошибки по контракту: { code, message, errors? }
     throw new ApiError(data?.message || messageForStatus(response.status), {
       status: response.status,
       code: data?.code ?? null,
@@ -86,7 +75,7 @@ function safeJson(text) {
   }
 }
 
-/** Обновить access token по refresh-cookie. Возвращает пользователя или null, если сессии нет. */
+// один общий промис, чтобы параллельные 401 не дергали refresh несколько раз
 export function refreshSession() {
   if (!refreshPromise) {
     refreshPromise = fetch(`${BASE}/api/auth/refresh`, { method: 'POST', credentials: 'include' })
@@ -99,7 +88,6 @@ export function refreshSession() {
   return refreshPromise;
 }
 
-/** Запрос к API. На 401 — одна попытка обновить токен и повторить. */
 export async function request(path, options = {}) {
   let response = await send(path, options);
 
@@ -109,8 +97,6 @@ export async function request(path, options = {}) {
   }
   return parse(response);
 }
-
-// ---------- Auth ----------
 
 export async function register(email, password, displayName) {
   return setSession(await request('/api/auth/register', { method: 'POST', body: { email, password, displayName } }));

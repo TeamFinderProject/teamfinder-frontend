@@ -1,48 +1,60 @@
-// Подписи для значений перечислений из контракта (раздел 13.4).
+import {
+  ApplicationStatus,
+  CloseReason,
+  MatchStatus,
+  ProjectState,
+  ProjectType,
+  SkillLevel,
+} from './enums.js';
 
-export const PROJECT_TYPES = {
-  PET_PROJECT: 'Pet-проект',
-  HACKATHON: 'Хакатон',
-  STUDY_PROJECT: 'Учебный проект',
-};
+export const PROJECT_TYPES = Object.freeze({
+  [ProjectType.PET_PROJECT]: 'Pet-проект',
+  [ProjectType.HACKATHON]: 'Хакатон',
+  [ProjectType.STUDY_PROJECT]: 'Учебный проект',
+});
 
-export const PROJECT_STATES = {
-  DRAFT: 'Черновик',
-  RECRUITING: 'Набор команды',
-  IN_PROGRESS: 'Проект в работе',
-  COMPLETED: 'Завершён',
-  CANCELLED: 'Отменён',
-};
+export const PROJECT_STATES = Object.freeze({
+  [ProjectState.DRAFT]: 'Черновик',
+  [ProjectState.RECRUITING]: 'Набор команды',
+  [ProjectState.IN_PROGRESS]: 'Проект в работе',
+  [ProjectState.COMPLETED]: 'Завершён',
+  [ProjectState.CANCELLED]: 'Отменён',
+});
 
-export const APPLICATION_STATUSES = {
-  PENDING: 'Ожидает решения',
-  ACCEPTED: 'Принята',
-  REJECTED: 'Отклонена',
-  WITHDRAWN: 'Отозвана',
-  CLOSED: 'Закрыта',
-};
+export const APPLICATION_STATUSES = Object.freeze({
+  [ApplicationStatus.PENDING]: 'Ожидает решения',
+  [ApplicationStatus.ACCEPTED]: 'Принята',
+  [ApplicationStatus.REJECTED]: 'Отклонена',
+  [ApplicationStatus.WITHDRAWN]: 'Отозвана',
+  [ApplicationStatus.CLOSED]: 'Закрыта',
+});
 
-export const CLOSE_REASONS = {
-  ACCEPTED_ANOTHER_ROLE: 'вы приняты на другую роль проекта',
-  ROLE_FILLED: 'все места заняты',
-  ROLE_CLOSED: 'набор на роль закрыт',
-  RECRUITMENT_CLOSED: 'набор окончен',
-  PROJECT_CANCELLED: 'проект отменён',
-};
+export const CLOSE_REASONS = Object.freeze({
+  [CloseReason.ACCEPTED_ANOTHER_ROLE]: 'вы приняты на другую роль проекта',
+  [CloseReason.ROLE_FILLED]: 'все места заняты',
+  [CloseReason.ROLE_CLOSED]: 'набор на роль закрыт',
+  [CloseReason.RECRUITMENT_CLOSED]: 'набор окончен',
+  [CloseReason.PROJECT_CANCELLED]: 'проект отменён',
+});
 
-export const SKILL_LEVELS = {
-  BEGINNER: 'Начинающий',
-  INTERMEDIATE: 'Средний',
-  ADVANCED: 'Продвинутый',
-};
+export const SKILL_LEVELS = Object.freeze({
+  [SkillLevel.BEGINNER]: 'Начинающий',
+  [SkillLevel.INTERMEDIATE]: 'Средний',
+  [SkillLevel.ADVANCED]: 'Продвинутый',
+});
 
-/** Допустимые переходы проекта для владельца (13.2 контракта). */
-export const STATE_ACTIONS = {
-  DRAFT: [
+const toOptions = (dict) =>
+  Object.freeze(Object.entries(dict).map(([value, label]) => Object.freeze({ value, label })));
+
+export const PROJECT_TYPE_OPTIONS = toOptions(PROJECT_TYPES);
+export const SKILL_LEVEL_OPTIONS = toOptions(SKILL_LEVELS);
+
+export const STATE_ACTIONS = Object.freeze({
+  [ProjectState.DRAFT]: [
     { action: 'publish', label: 'Открыть набор', kind: 'primary' },
     { action: 'cancel', label: 'Отменить проект', kind: 'danger', confirm: 'Отменить черновик?' },
   ],
-  RECRUITING: [
+  [ProjectState.RECRUITING]: [
     {
       action: 'start',
       label: 'Перевести в работу',
@@ -56,13 +68,50 @@ export const STATE_ACTIONS = {
       confirm: 'Проект будет отменён, все ожидающие заявки закрыты. Продолжить?',
     },
   ],
-  IN_PROGRESS: [
+  [ProjectState.IN_PROGRESS]: [
     { action: 'complete', label: 'Завершить проект', kind: 'primary', confirm: 'Завершить проект? Это необратимо.' },
     { action: 'cancel', label: 'Отменить проект', kind: 'danger', confirm: 'Отменить проект? Это необратимо.' },
   ],
-  COMPLETED: [],
-  CANCELLED: [],
+  [ProjectState.COMPLETED]: [],
+  [ProjectState.CANCELLED]: [],
+});
+
+export const formatSkillLevelLower = (level) =>
+  level && SKILL_LEVELS[level] ? SKILL_LEVELS[level].toLowerCase() : '';
+
+export const formatApplicationStatus = (status, closeReason) => {
+  if (status === ApplicationStatus.CLOSED && closeReason) {
+    return `Закрыта: ${CLOSE_REASONS[closeReason] ?? closeReason}`;
+  }
+  return APPLICATION_STATUSES[status] ?? status;
 };
+
+export const formatMatchSummary = (summary) =>
+  `${summary.requiredMatched} из ${summary.requiredTotal} обязательных · ${summary.niceToHaveMatched} из ${summary.niceToHaveTotal} желательных`;
+
+export const formatMatchItemDetail = (item) => {
+  if (item.status === MatchStatus.MISSING) return '— нет в профиле';
+  if (item.minimumLevel) {
+    return `— уровень ${formatSkillLevelLower(item.userLevel)}, требуется ${formatSkillLevelLower(item.minimumLevel)}`;
+  }
+  if (item.userLevel) return `— уровень ${formatSkillLevelLower(item.userLevel)}`;
+  return '';
+};
+
+export const formatRequirementList = (requirements) =>
+  requirements
+    .map((req) =>
+      req.minimumLevel ? `${req.skillName} (от «${formatSkillLevelLower(req.minimumLevel)}»)` : req.skillName,
+    )
+    .join(', ');
+
+export const formatMissingSkills = (items) =>
+  items
+    .map((item) => (item.status === MatchStatus.LEVEL_TOO_LOW ? `${item.skill} (уровень)` : item.skill))
+    .join(', ');
+
+export const formatCandidateSkills = (skills) =>
+  skills.map((skill) => `${skill.name} — ${formatSkillLevelLower(skill.level)}`).join(' · ');
 
 export const formatDate = (iso) =>
   iso ? new Date(iso).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';

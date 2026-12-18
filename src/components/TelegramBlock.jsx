@@ -5,10 +5,6 @@ import { formatDate } from '../labels.js';
 import { useConfirm } from './ConfirmProvider.jsx';
 import { ErrorNote } from './ui.jsx';
 
-/**
- * Профиль → «Уведомления в Telegram» (UC-18, раздел 12.1 контракта).
- * Подключение: получить одноразовую ссылку на бота → открыть → нажать Start → «Проверить».
- */
 export default function TelegramBlock() {
   const { status, data, error: loadError, reload } = useApi(getTelegramStatus, []);
   const [link, setLink] = useState(null);
