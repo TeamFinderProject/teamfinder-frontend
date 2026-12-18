@@ -62,7 +62,9 @@ export default function TeamPage() {
     <section className="page">
       <div className="page__header">
         <h1 className="page__title">Команда проекта</h1>
-        <Link to={`/projects/${team.project.id}`}>К проекту</Link>
+        <Link className="btn btn--subtle btn--sm" to={`/projects/${team.project.id}`}>
+          ← К проекту
+        </Link>
       </div>
 
       <div className="card">

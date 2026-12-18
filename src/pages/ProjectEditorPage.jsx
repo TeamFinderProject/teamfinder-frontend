@@ -131,7 +131,7 @@ export function ProjectCreatePage() {
               <strong>Роль {index + 1}</strong>
               <button
                 type="button"
-                className="link-button link-button--danger card__aside"
+                className="btn btn--sm btn--ghost-danger card__aside"
                 onClick={() => setRoles((list) => list.filter((item) => item.draftId !== role.draftId))}
               >
                 Удалить роль
@@ -244,7 +244,9 @@ export function ProjectEditPage() {
     <section className="page">
       <div className="page__header">
         <h1 className="page__title">Управление проектом</h1>
-        <Link to={`/projects/${project.id}`}>К странице проекта</Link>
+        <Link className="btn btn--subtle btn--sm" to={`/projects/${project.id}`}>
+          ← К странице проекта
+        </Link>
       </div>
 
       <form className="card" onSubmit={save} noValidate>
@@ -310,7 +312,7 @@ export function ProjectEditPage() {
               <Seats occupied={r.occupied} capacity={r.capacity} />
               {r.isClosed && <span className="muted small">набор закрыт</span>}
               {!finished && (
-                <Link className="row__action" to={`/projects/${project.id}/roles/${r.id}/edit`}>
+                <Link className="btn btn--sm row__action" to={`/projects/${project.id}/roles/${r.id}/edit`}>
                   Редактировать
                 </Link>
               )}

@@ -183,8 +183,11 @@ export function ApplyModal({ project, role, match, onClose, onDone }) {
         )}
         {match && !match.profileHasSkills && (
           <div className="note">
-            Заполните навыки в <Link to="/profile">профиле</Link>, чтобы владелец видел соответствие. Заявку можно
-            отправить и сейчас.
+            Заполните навыки в{' '}
+            <Link className="inline-link" to="/profile">
+              профиле
+            </Link>
+            , чтобы владелец видел соответствие. Заявку можно отправить и сейчас.
           </div>
         )}
 

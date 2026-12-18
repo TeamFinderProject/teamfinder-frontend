@@ -73,7 +73,9 @@ export default function RoleEditPage() {
         <h1 className="page__title">
           Роль проекта <span className="muted page__subtitle">{project.title} · {role.title}</span>
         </h1>
-        <Link to={`/projects/${project.id}/edit`}>К проекту</Link>
+        <Link className="btn btn--subtle btn--sm" to={`/projects/${project.id}/edit`}>
+          ← К проекту
+        </Link>
       </div>
 
       {locked && (

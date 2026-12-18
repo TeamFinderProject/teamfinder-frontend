@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getProfile, saveProfile } from '../api/endpoints.js';
 import RequestState from '../components/RequestState.jsx';
 import TelegramBlock from '../components/TelegramBlock.jsx';
-import { ErrorNote, FieldError } from '../components/ui.jsx';
+import { ErrorNote, FieldError, Select } from '../components/ui.jsx';
 import { DEFAULT_SKILL_LEVEL } from '../enums.js';
 import { useApi, useDictionaries } from '../hooks/useApi.js';
 import { useForm } from '../hooks/useForm.js';
@@ -39,17 +39,23 @@ export default function ProfilePage() {
   };
   const skillName = (id) => skills.find((s) => s.id === id)?.name ?? `#${id}`;
   const used = new Set(form.skills.map((s) => s.skillId));
+  const availableSkillOptions = skills
+    .filter((s) => !used.has(s.id))
+    .map((s) => ({ value: String(s.id), label: s.name }));
 
-  const toggleRole = (id) =>
+  const toggleRole = (id) => {
+    setSaved(false);
     setForm((f) => ({
       ...f,
       interestedRoleTypeIds: f.interestedRoleTypeIds.includes(id)
         ? f.interestedRoleTypeIds.filter((x) => x !== id)
         : [...f.interestedRoleTypeIds, id],
     }));
+  };
 
   const addSkill = () => {
     if (!newSkill.skillId) return;
+    setSaved(false);
     // RULE-PROF-02: уже добавленный навык не предлагается повторно.
     setForm((f) => ({ ...f, skills: [...f.skills, { skillId: Number(newSkill.skillId), level: newSkill.level }] }));
     setNewSkill({ skillId: '', level: DEFAULT_SKILL_LEVEL });
@@ -146,62 +152,51 @@ export default function ProfilePage() {
           {form.skills.map((s) => (
             <li key={s.skillId} className="row">
               <strong>{skillName(s.skillId)}</strong>
-              <select
-                className="input row__action"
+              <Select
+                className="row__action select--compact"
                 value={s.level}
-                aria-label={`Уровень ${skillName(s.skillId)}`}
-                onChange={(e) =>
+                options={SKILL_LEVEL_OPTIONS}
+                ariaLabel={`Уровень ${skillName(s.skillId)}`}
+                onValueChange={(nextLevel) => {
+                  setSaved(false);
                   setForm((f) => ({
                     ...f,
-                    skills: f.skills.map((x) => (x.skillId === s.skillId ? { ...x, level: e.target.value } : x)),
-                  }))
-                }
-              >
-                {SKILL_LEVEL_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                    skills: f.skills.map((x) => (x.skillId === s.skillId ? { ...x, level: nextLevel } : x)),
+                  }));
+                }}
+              />
               <button
                 type="button"
                 className="chip__remove"
                 aria-label={`Удалить ${skillName(s.skillId)}`}
-                onClick={() => setForm((f) => ({ ...f, skills: f.skills.filter((x) => x.skillId !== s.skillId) }))}
+                onClick={() => {
+                  setSaved(false);
+                  setForm((f) => ({ ...f, skills: f.skills.filter((x) => x.skillId !== s.skillId) }));
+                }}
               >
-                ×
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
               </button>
             </li>
           ))}
         </ul>
         <div className="inline-form">
-          <select
-            className="input"
+          <Select
+            className="inline-form__grow"
             value={newSkill.skillId}
-            onChange={(e) => setNewSkill((n) => ({ ...n, skillId: e.target.value }))}
-            aria-label="Навык из справочника"
-          >
-            <option value="">Навык из справочника</option>
-            {skills
-              .filter((s) => !used.has(s.id))
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-          </select>
-          <select
-            className="input"
+            placeholder="Навык из справочника"
+            options={availableSkillOptions}
+            onValueChange={(nextSkillId) => setNewSkill((n) => ({ ...n, skillId: nextSkillId }))}
+            ariaLabel="Навык из справочника"
+          />
+          <Select
+            className="inline-form__compact"
             value={newSkill.level}
-            onChange={(e) => setNewSkill((n) => ({ ...n, level: e.target.value }))}
-            aria-label="Уровень"
-          >
-            {SKILL_LEVEL_OPTIONS.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+            options={SKILL_LEVEL_OPTIONS}
+            onValueChange={(nextLevel) => setNewSkill((n) => ({ ...n, level: nextLevel }))}
+            ariaLabel="Уровень"
+          />
           <button type="button" className="btn" onClick={addSkill} disabled={!newSkill.skillId}>
             Добавить
           </button>

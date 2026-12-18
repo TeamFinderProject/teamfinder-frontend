@@ -25,7 +25,7 @@ export default function MyProjectsPage() {
           {data.map((p) => (
             <li key={p.id} className="card">
               <div className="card__row">
-                <Link to={`/projects/${p.id}`} className="card__title">
+                <Link to={`/projects/${p.id}`} className="card__title card__title--link">
                   {p.title}
                 </Link>
                 <ProjectTypeBadge type={p.type} />
@@ -42,13 +42,20 @@ export default function MyProjectsPage() {
               <div className="actions">
                 {p.myRelation === ProjectRelation.OWNER && (
                   <>
-                    <Link to={`/projects/${p.id}/edit`}>Управление</Link>
-                    <Link to={`/projects/${p.id}/applications`}>
-                      Заявки{p.pendingApplications > 0 ? ` (новых: ${p.pendingApplications})` : ''}
+                    <Link className="btn btn--sm" to={`/projects/${p.id}/edit`}>
+                      Управление
+                    </Link>
+                    <Link className="btn btn--sm" to={`/projects/${p.id}/applications`}>
+                      <span>Заявки</span>
+                      {p.pendingApplications > 0 && <span className="btn__count">{p.pendingApplications}</span>}
                     </Link>
                   </>
                 )}
-                {p.state !== ProjectState.DRAFT && <Link to={`/projects/${p.id}/team`}>Команда</Link>}
+                {p.state !== ProjectState.DRAFT && (
+                  <Link className="btn btn--sm" to={`/projects/${p.id}/team`}>
+                    Команда
+                  </Link>
+                )}
               </div>
             </li>
           ))}

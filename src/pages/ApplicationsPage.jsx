@@ -50,7 +50,11 @@ export function MyApplicationsPage() {
               <span className="muted small">{formatDate(a.createdAt)}</span>
               <span className="row__action">
                 <ApplicationStatusBadge status={a.status} closeReason={a.closeReason} />
-                {a.status === ApplicationStatus.ACCEPTED && <Link to={`/projects/${a.project.id}/team`}>Команда</Link>}
+                {a.status === ApplicationStatus.ACCEPTED && (
+                  <Link className="btn btn--sm" to={`/projects/${a.project.id}/team`}>
+                    Команда
+                  </Link>
+                )}
                 {/* FR-UX-01: недоступное действие отключается, а не прячется. */}
                 <button
                   type="button"
@@ -164,18 +168,17 @@ export function ProjectApplicationsPage() {
                     <p className="muted small">{formatCandidateSkills(a.candidate.skills)}</p>
                   )}
                   {a.message && <blockquote className="quote">«{a.message}»</blockquote>}
-                  <p className="small">
-                    <strong>Соответствие:</strong>{' '}
-                    <span className={a.match.requiredMatched === a.match.requiredTotal ? 'text-ok' : ''}>
-                      {formatMatchSummary(a.match)}
+                  <p className="small applicant__footer">
+                    <span>
+                      <strong>Соответствие:</strong>{' '}
+                      <span className={a.match.requiredMatched === a.match.requiredTotal ? 'text-ok' : ''}>
+                        {formatMatchSummary(a.match)}
+                      </span>
                     </span>
                     {a.candidate.githubUrl && (
-                      <>
-                        {' · '}
-                        <a href={a.candidate.githubUrl} target="_blank" rel="noreferrer">
-                          GitHub
-                        </a>
-                      </>
+                      <a className="ext-link" href={a.candidate.githubUrl} target="_blank" rel="noreferrer">
+                        GitHub ↗
+                      </a>
                     )}
                   </p>
                 </article>

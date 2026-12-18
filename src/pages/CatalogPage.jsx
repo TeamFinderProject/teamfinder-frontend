@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCatalog } from '../api/endpoints.js';
 import RequestState from '../components/RequestState.jsx';
-import { ProjectStateBadge, ProjectTypeBadge, Seats } from '../components/ui.jsx';
+import { ProjectStateBadge, ProjectTypeBadge, Seats, Select } from '../components/ui.jsx';
 import { useApi, useDictionaries } from '../hooks/useApi.js';
 import { PROJECT_TYPE_OPTIONS } from '../labels.js';
 
@@ -21,6 +21,8 @@ export default function CatalogPage() {
     [applied, page],
   );
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
+  const roleTypeOptions = roleTypes.map((r) => ({ value: String(r.id), label: r.name }));
+  const skillOptions = skills.map((s) => ({ value: String(s.id), label: s.name }));
 
   // Новый фильтр — снова с первой страницы.
   const apply = (next) => {
@@ -58,37 +60,40 @@ export default function CatalogPage() {
           value={filters.q}
           onChange={handleFilterChange}
         />
-        <select className="input" name="roleTypeId" value={filters.roleTypeId} onChange={handleFilterChange} aria-label="Роль">
-          <option value="">Роль</option>
-          {roleTypes.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </select>
-        <select className="input" name="skillId" value={filters.skillId} onChange={handleFilterChange} aria-label="Навык">
-          <option value="">Навык</option>
-          {skills.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-        <select className="input" name="type" value={filters.type} onChange={handleFilterChange} aria-label="Тип проекта">
-          <option value="">Тип проекта</option>
-          {PROJECT_TYPE_OPTIONS.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <Select
+          className="select--compact"
+          name="roleTypeId"
+          value={filters.roleTypeId}
+          placeholder="Роль"
+          options={roleTypeOptions}
+          onChange={handleFilterChange}
+          ariaLabel="Роль"
+        />
+        <Select
+          className="select--compact"
+          name="skillId"
+          value={filters.skillId}
+          placeholder="Навык"
+          options={skillOptions}
+          onChange={handleFilterChange}
+          ariaLabel="Навык"
+        />
+        <Select
+          className="select--compact"
+          name="type"
+          value={filters.type}
+          placeholder="Тип проекта"
+          options={PROJECT_TYPE_OPTIONS}
+          onChange={handleFilterChange}
+          ariaLabel="Тип проекта"
+        />
         <label className="check">
           <input type="checkbox" name="openOnly" checked={filters.openOnly} onChange={handleFilterChange} />
           Только открытый набор
         </label>
         <button
           type="button"
-          className="link-button filters__reset"
+          className="btn btn--subtle btn--sm filters__reset"
           onClick={() => {
             setFilters(EMPTY_FILTERS);
             apply(EMPTY_FILTERS);

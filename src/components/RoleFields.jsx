@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { RequirementType } from '../enums.js';
 import { formatSkillLevelLower, SKILL_LEVEL_OPTIONS } from '../labels.js';
-import { FieldError } from './ui.jsx';
+import { FieldError, Select } from './ui.jsx';
 
 let nextDraftId = 1;
 
@@ -64,30 +64,26 @@ export default function RoleFields({
   const handleFieldChange = (event) => updateField(event.target.name, event.target.value);
   const path = (field) => (prefix ? `${prefix}.${field}` : field);
   const lowerBound = Math.max(1, minCapacity);
+  const roleTypeOptions = roleTypes.map((t) => ({ value: String(t.id), label: t.name }));
 
   return (
     <div className="role-fields">
       <div className="grid-2">
-        <label className="field">
+        <div className="field">
           <span className="field__label">
             Тип роли {locked && <span className="lock">заблокировано</span>}
           </span>
-          <select
-            className="input"
+          <Select
             name="roleTypeId"
             value={role.roleTypeId}
+            placeholder="Выберите из справочника"
+            options={roleTypeOptions}
             disabled={locked}
+            ariaLabel="Тип роли"
             onChange={handleFieldChange}
-          >
-            <option value="">Выберите из справочника</option>
-            {roleTypes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          />
           <FieldError error={error} field={path('roleTypeId')} />
-        </label>
+        </div>
         <label className="field">
           <span className="field__label">Уточнение названия (необязательно)</span>
           <input
@@ -114,12 +110,12 @@ export default function RoleFields({
         />
       </label>
 
-      <label className="field field--narrow">
+      <div className="field field--narrow">
         <span className="field__label">Количество мест</span>
         <div className="stepper">
           <button
             type="button"
-            className="btn"
+            className="btn stepper__btn"
             aria-label="Меньше"
             disabled={Number(role.capacity) <= lowerBound}
             onClick={() => updateField('capacity', Number(role.capacity) - 1)}
@@ -130,6 +126,8 @@ export default function RoleFields({
             className="input stepper__value"
             name="capacity"
             type="number"
+            inputMode="numeric"
+            aria-label="Количество мест"
             min={lowerBound}
             max={50}
             value={role.capacity}
@@ -137,8 +135,9 @@ export default function RoleFields({
           />
           <button
             type="button"
-            className="btn"
+            className="btn stepper__btn"
             aria-label="Больше"
+            disabled={Number(role.capacity) >= 50}
             onClick={() => updateField('capacity', Number(role.capacity) + 1)}
           >
             +
@@ -146,7 +145,7 @@ export default function RoleFields({
           {minCapacity > 0 && <span className="muted small">занято {minCapacity} — меньше сделать нельзя</span>}
         </div>
         <FieldError error={error} field={path('capacity')} />
-      </label>
+      </div>
 
       <RequirementsEditor
         title="Обязательные навыки"
@@ -173,8 +172,11 @@ function RequirementsEditor({ title, type, role, skills, locked, onRequirementsC
   const [skillId, setSkillId] = useState('');
   const [level, setLevel] = useState('');
   const items = role.requirements.filter((r) => r.type === type);
-  const used = new Set(role.requirements.map((r) => r.skillId));
+  const used = new Set(role.requirements.map((r) => String(r.skillId)));
   const skillName = (id) => skills.find((s) => String(s.id) === String(id))?.name ?? `#${id}`;
+  const availableSkillOptions = skills
+    .filter((s) => !used.has(String(s.id)))
+    .map((s) => ({ value: String(s.id), label: s.name }));
 
   const add = () => {
     if (!skillId) return;
@@ -204,7 +206,9 @@ function RequirementsEditor({ title, type, role, skills, locked, onRequirementsC
                 aria-label={`Убрать ${skillName(r.skillId)}`}
                 onClick={() => onRequirementsChange(role.requirements.filter((x) => x.skillId !== r.skillId))}
               >
-                ×
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
               </button>
             )}
           </span>
@@ -212,30 +216,23 @@ function RequirementsEditor({ title, type, role, skills, locked, onRequirementsC
       </div>
       {!locked && (
         <div className="inline-form">
-          <select className="input" value={skillId} onChange={(e) => setSkillId(e.target.value)} aria-label="Навык">
-            <option value="">Навык из справочника</option>
-            {skills
-              .filter((s) => !used.has(String(s.id)))
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-          </select>
+          <Select
+            className="inline-form__grow"
+            value={skillId}
+            placeholder="Навык из справочника"
+            options={availableSkillOptions}
+            onValueChange={setSkillId}
+            ariaLabel="Навык"
+          />
           {type === RequirementType.REQUIRED && (
-            <select
-              className="input"
+            <Select
+              className="inline-form__compact"
               value={level}
-              onChange={(e) => setLevel(e.target.value)}
-              aria-label="Минимальный уровень"
-            >
-              <option value="">Мин. уровень — любой</option>
-              {SKILL_LEVEL_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              placeholder="Мин. уровень — любой"
+              options={SKILL_LEVEL_OPTIONS}
+              onValueChange={setLevel}
+              ariaLabel="Минимальный уровень"
+            />
           )}
           <button type="button" className="btn" onClick={add} disabled={!skillId}>
             Добавить
